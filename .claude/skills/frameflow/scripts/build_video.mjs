@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Turns a video's build/template.html + audio/timeline.json into render-ready HyperFrames projects.
-//   node build_video.mjs <videoDir> [--ratio youtube,reels,instagram-feed,1080x1350] [--list] [--short 1080] [--offset 0.3] [--tail 2.4] [--bpm 120] [--audio audio-alt] [--render render-alt]
+//   node build_video.mjs <videoDir> [--ratio youtube,reels,instagram-feed,1080x1350] [--list] [--short 1080] [--crop 1300] [--offset 0.3] [--tail 2.4] [--bpm 120] [--audio audio-alt] [--render render-alt]
 // Reads:  <videoDir>/audio/timeline.json (voice.mjs), audio/voice.wav, audio/music.wav (optional)
 //         <videoDir>/build/template.html, build/groups.json, build/sfx.json, build/assets/*
 // Writes: <videoDir>/render/<ratio>/{index.html, assets/, hyperframes.json, ...}
@@ -39,7 +39,7 @@ function resolveRatio(spec) {
 function layout(W, H) {
   const ar = W / H;
   if (ar >= 1.5) { const s = Math.min(W / 1920, H / 1080); return { ori: 'land', css: `--ss:${s.toFixed(4)};--tx:${((W - 1920 * s) / 2).toFixed(1)}px;--ty:${((H - 1080 * s) / 2).toFixed(1)}px;--ls:${Math.max(0.55, s).toFixed(3)}` }; }
-  const s = Math.min(W / 1300, 0.77 * H / 1080), sh = 1080 * s, ty = (H - sh) / 2, tx = (W - 1920 * s) / 2;
+  const s = Math.min(W / Number(flag('--crop', 1300)), 0.77 * H / 1080), sh = 1080 * s, ty = (H - sh) / 2, tx = (W - 1920 * s) / 2;
   const ls = ar < 0.8 ? 1.7 * W / 1080 : 1.0 * W / 1080;
   const lt = Math.max(0.02 * H, (ty - 65 * ls) / 2);
   const ct = ty + sh + (H - ty - sh) * 0.15;

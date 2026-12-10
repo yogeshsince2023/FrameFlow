@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{W}}, height={{H}}" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"PJS";src:url("assets/PlusJakartaSans.ttf");font-weight:200 800}
+@font-face{font-family:"Inter";src:url("assets/Inter-400.woff2");font-weight:400}
+@font-face{font-family:"Inter";src:url("assets/Inter-700.woff2");font-weight:600 800}
+:root{--c:#38bdf8;--v:#8b5cf6;--a:#fbbf24;--g:#34d399;--p:#f472b6;--o:#fb923c;--ink:#0b1633}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:{{W}}px;height:{{H}}px;overflow:hidden;background:#050b1a;font-family:"Inter","PJS",sans-serif}
+#root{position:relative;width:{{W}}px;height:{{H}}px;overflow:hidden}
+.scene,.layer{position:absolute;left:0;top:0;width:{{W}}px;height:{{H}}px;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ss,1))}
+.port .stage{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%)}
+.abs{position:absolute}
+#bg{background:linear-gradient(160deg,#050b1a 0%,#0a1330 50%,#120b2e 100%)}
+.orb{position:absolute;border-radius:50%}
+#o1{width:1100px;height:1100px;left:-250px;top:-350px;background:radial-gradient(circle,rgba(56,189,248,.28),rgba(56,189,248,0) 65%)}
+#o2{width:1000px;height:1000px;right:-300px;bottom:-400px;background:radial-gradient(circle,rgba(139,92,246,.26),rgba(139,92,246,0) 65%)}
+#o3{width:800px;height:800px;left:38%;top:34%;background:radial-gradient(circle,rgba(52,211,153,.12),rgba(52,211,153,0) 65%)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:46px 46px}
+.hd{position:absolute;left:0;width:1920px;top:56px;text-align:center;font:800 76px/1.05 "PJS";letter-spacing:-.02em;color:#fff}
+.c{color:var(--c)}.a{color:var(--a)}.g{color:var(--g)}.p{color:var(--p)}
+.cap{position:absolute;left:0;width:{{W}}px;text-align:center;opacity:0}
+.cap span{display:inline-block;max-width:{{W}}px;padding:10px 26px;border-radius:18px;background:rgba(4,9,24,.78);color:#fff;font:800 42px/1.2 "PJS"}
+.land .cap{bottom:calc(52px*var(--ls,1))}.land .cap span{font-size:calc(42px*var(--ls,1))}
+.port .cap{top:var(--ct,1470px)}.port .cap span{font-size:var(--cf,44px);max-width:var(--cw,960px)}
+/* glass cards */
+.card{position:absolute;border-radius:24px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);box-shadow:0 30px 80px rgba(0,0,0,.45);color:#fff}
+.card h3{font:800 26px/1 "PJS";letter-spacing:.02em}
+.card small{font:600 20px/1.2 "Inter";color:#aab9e0}
+.mono{font-family:"Inter";font-weight:700;letter-spacing:.01em}
+/* browser window */
+.win{position:absolute;background:#f3f6ff;border-radius:20px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 10px rgba(255,255,255,.07),0 0 0 11px rgba(255,255,255,.2);overflow:hidden;color:var(--ink);font-family:"Inter"}
+.wbar{position:absolute;left:0;right:0;top:0;height:60px;background:#fff;border-bottom:1px solid #dde4f5;display:flex;align-items:center;gap:10px;padding:0 20px}
+.wbar i{width:13px;height:13px;border-radius:50%;background:#ff6b6b}.wbar i:nth-child(2){background:#fbbf24}.wbar i:nth-child(3){background:#34d399}
+.url{margin-left:14px;flex:1;height:36px;border-radius:18px;background:#eef2fc;padding:0 18px;font:700 20px/36px "Inter";color:#33406b}
+.cur{position:absolute;left:0;top:0;width:36px;height:36px;opacity:0;z-index:50;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}
+.ripple{position:absolute;width:56px;height:56px;border-radius:50%;border:4px solid rgba(56,189,248,.95);background:rgba(56,189,248,.22);opacity:0;z-index:49}
+/* packets */
+.pk{position:absolute;left:0;top:0;width:64px;height:64px;border-radius:14px;color:#06122b;font:800 30px/64px "PJS";text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px currentColor;opacity:0}
+.pk b{position:absolute;left:0;right:0;top:0;height:12px;border-radius:14px 14px 0 0;background:rgba(0,0,0,.25)}
+.nd{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#10204a;border:3px solid var(--c);box-shadow:0 0 22px rgba(56,189,248,.55)}
+.edge{fill:none;stroke:rgba(150,180,255,.55);stroke-width:3.5;stroke-linecap:round}
+.edge.dim{stroke:rgba(150,180,255,.28);stroke-width:2.5}
+.pulse{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round;filter:drop-shadow(0 0 10px #38bdf8) drop-shadow(0 0 18px #38bdf8)}
+.lbl{position:absolute;font:800 32px/1 "PJS";color:#fff;text-align:center;white-space:nowrap}
+.lbl small{display:block;font:600 20px/1.2 "Inter";color:#aab9e0;margin-top:8px}
+/* racks */
+.rack{position:absolute;width:112px;height:380px;border-radius:14px;background:#0f1b3f;border:2px solid rgba(255,255,255,.25);padding:12px 10px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.rack div{height:44px;margin-bottom:10px;border-radius:8px;background:#18285a;position:relative}
+.rack div:after{content:"";position:absolute;right:10px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--g);box-shadow:0 0 12px var(--g)}
+.rack div:before{content:"";position:absolute;left:10px;top:20px;width:46px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+/* wire page */
+.wl{position:absolute;height:20px;border-radius:10px;background:#cfd8f3}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0%,rgba(150,210,255,.9) 25%,rgba(56,189,248,0) 70%);opacity:0}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:14px 30px;border-radius:999px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.28);color:#fff;font:800 30px/1 "PJS"}
+.tag{position:absolute;padding:8px 18px;border-radius:999px;font:700 22px/1 "Inter"}
+</style>
+</head>
+<body>
+<div id="root" class="{{ORI}}" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="{{W}}" data-height="{{H}}">
+
+<div id="bg" class="layer clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="5">
+  <div class="orb" id="o1"></div><div class="orb" id="o2"></div><div class="orb" id="o3"></div><div class="dots"></div>
+</div>
+
+<!-- ===== G1 hook: tap a link, then across the world and back ===== -->
+<div id="G1" class="scene clip" data-start="{{start:G1}}" data-duration="{{dur:G1}}" data-track-index="{{track:G1}}">
+  <div class="stage">
+    <div class="hd" id="h1">You tap a <span class="c">link…</span></div>
+    <div class="hd" id="h1b" style="opacity:0">…and a page <span class="g">appears.</span></div>
+    <div class="hd" id="h1c" style="opacity:0">Across the world <span class="a">and back.</span></div>
+    <div class="win" id="win1" style="left:480px;top:260px;width:960px;height:600px">
+      <div class="wbar"><i></i><i></i><i></i><div class="url">example.com</div></div>
+      <div class="abs" id="lnk" style="left:150px;top:250px;width:660px;height:100px;border-radius:50px;background:#2563eb;color:#fff;font:800 38px/100px 'PJS';text-align:center;box-shadow:0 14px 34px rgba(37,99,235,.45)">Read the article →</div>
+      <div class="abs" id="page1" style="left:0;top:60px;right:0;bottom:0;background:#fff;opacity:0">
+        <div class="abs" style="left:48px;top:40px;width:440px;height:50px;border-radius:12px;background:#0b1633"></div>
+        <div class="abs" style="left:48px;top:116px;width:864px;height:210px;border-radius:18px;background:linear-gradient(120deg,#38bdf8,#8b5cf6)"></div>
+        <div class="wl" style="left:48px;top:360px;width:840px"></div><div class="wl" style="left:48px;top:398px;width:740px"></div><div class="wl" style="left:48px;top:436px;width:620px"></div>
+      </div>
+    </div>
+    <svg class="cur" id="cur1" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#0b1633" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    <svg id="globe" class="abs" style="left:0;top:0;width:1920px;height:1080px;opacity:0" viewBox="0 0 1920 1080">
+      <defs><clipPath id="gcl"><circle cx="960" cy="570" r="250"/></clipPath>
+        <radialGradient id="gg" cx="38%" cy="34%" r="80%"><stop offset="0" stop-color="#1c3f86"/><stop offset="1" stop-color="#0a1433"/></radialGradient></defs>
+      <circle cx="960" cy="570" r="250" fill="url(#gg)" stroke="rgba(150,200,255,.7)" stroke-width="3"/>
+      <g clip-path="url(#gcl)" fill="none" stroke="rgba(150,200,255,.3)" stroke-width="2">
+        <ellipse cx="960" cy="570" rx="250" ry="250"/><ellipse cx="960" cy="570" rx="190" ry="250"/><ellipse cx="960" cy="570" rx="120" ry="250"/><ellipse cx="960" cy="570" rx="50" ry="250"/>
+        <line x1="700" y1="570" x2="1220" y2="570"/><line x1="700" y1="470" x2="1220" y2="470"/><line x1="700" y1="670" x2="1220" y2="670"/><line x1="700" y1="390" x2="1220" y2="390"/><line x1="700" y1="750" x2="1220" y2="750"/>
+      </g>
+      <path id="arcA" d="M830 520 Q 960 300 1110 640" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+      <path id="arcB" d="M1110 640 Q 1020 790 830 520" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="830" cy="520" r="16" fill="#34d399"/><circle id="ringA" cx="830" cy="520" r="16" fill="none" stroke="#34d399" stroke-width="4" opacity="0"/>
+      <circle cx="1110" cy="640" r="16" fill="#f472b6"/><circle id="ringB" cx="1110" cy="640" r="16" fill="none" stroke="#f472b6" stroke-width="4" opacity="0"/>
+      <text x="706" y="528" fill="#fff" font-family="PJS" font-weight="800" font-size="28" text-anchor="end">You</text>
+      <text x="1140" y="652" fill="#fff" font-family="PJS" font-weight="800" font-size="28">Website</text>
+    </svg>
+  </div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<!-- ===== G2 DNS ===== -->
+<div id="G2" class="scene clip" data-start="{{start:G2}}" data-duration="{{dur:G2}}" data-track-index="{{track:G2}}">
+  <div class="stage">
+    <div class="hd" id="h2">A name becomes a <span class="c">number</span></div>
+    <div class="card" id="bc" style="left:310px;top:395px;width:340px;height:190px;padding:26px">
+      <small>YOUR BROWSER</small>
+      <div class="mono" id="typed" style="margin-top:22px;height:56px;border-radius:14px;background:#fff;color:#0b1633;font-size:30px;line-height:56px;padding:0 16px"></div>
+    </div>
+    <div class="card" id="dc" style="left:740px;top:290px;width:420px;height:400px;padding:26px">
+      <h3 class="c">DNS</h3><small>the internet's phone book</small>
+      <div class="abs" id="hl" style="left:16px;top:120px;width:388px;height:70px;border-radius:14px;background:rgba(56,189,248,.28);border:2px solid var(--c)"></div>
+      <div class="abs mono" style="left:34px;top:134px;font-size:25px">mysite.org<span style="position:absolute;left:210px;color:#aab9e0;font-size:22px;top:2px">198.51.100.4</span></div>
+      <div class="abs mono" style="left:34px;top:220px;font-size:25px">example.com<span style="position:absolute;left:210px;color:#fff;font-size:22px;top:2px">203.0.113.7</span></div>
+      <div class="abs mono" style="left:34px;top:306px;font-size:25px">news.net<span style="position:absolute;left:210px;color:#aab9e0;font-size:22px;top:2px">192.0.2.18</span></div>
+    </div>
+    <div class="card" id="rc" style="left:1250px;top:390px;width:340px;height:200px;padding:26px;text-align:center">
+      <small>IP ADDRESS</small>
+      <div class="mono c" id="ipv" style="margin-top:26px;font-size:42px;height:50px"></div>
+      <small style="display:block;margin-top:12px;font-size:17px">illustrative address</small>
+    </div>
+    <svg class="abs" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080">
+      <path id="p21" class="edge" d="M652 490 H738"/><path id="p22" class="edge" d="M1162 490 H1248"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ===== G3 packets ===== -->
+<div id="G3" class="scene clip" data-start="{{start:G3}}" data-duration="{{dur:G3}}" data-track-index="{{track:G3}}">
+  <div class="stage">
+    <div class="hd" id="h3">Chopped into <span class="a">packets</span></div>
+    <svg class="abs" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" id="net3"></svg>
+    <div id="nodes3"></div>
+    <div class="abs mono" id="req" style="left:300px;top:420px;width:240px;height:100px;border-radius:14px;background:#fff;color:#0b1633;font-size:30px;line-height:100px;text-align:center;opacity:0">GET page</div>
+    <div id="pks3"></div>
+    <div class="lbl" style="left:250px;top:610px;width:200px">You</div>
+    <div class="lbl" style="left:1440px;top:610px;width:200px">Website</div>
+  </div>
+</div>
+
+<!-- ===== G4 journey ===== -->
+<div id="G4" class="scene clip" data-start="{{start:G4}}" data-duration="{{dur:G4}}" data-track-index="{{track:G4}}">
+  <div class="stage">
+    <div class="hd" id="h4">Home <span class="c">→</span> provider <span class="c">→</span> ocean</div>
+    <div class="abs" id="sea" style="left:790px;top:560px;width:520px;height:340px;border-radius:26px;background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(20,50,140,.7));border:1.5px solid rgba(255,255,255,.25);opacity:0;overflow:hidden">
+      <svg width="520" height="60" viewBox="0 0 520 60" style="position:absolute;left:0;top:0"><path id="wave" d="M0 30 Q 32 6 65 30 T 130 30 T 195 30 T 260 30 T 325 30 T 390 30 T 455 30 T 520 30" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4"/></svg>
+    </div>
+    <svg class="abs" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080">
+      <path id="route" class="edge" style="stroke-width:7;stroke:#7dd3fc" d="M410 470 L690 470 C 790 470 830 700 960 700 L 1140 700 C 1270 700 1300 470 1500 470"/>
+    </svg>
+    <div class="abs" id="home" style="left:330px;top:395px;width:150px;height:150px">
+      <svg viewBox="0 0 24 24" width="150" height="150" fill="none" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="rgba(56,189,248,.25)"/></svg>
+      <svg id="wifi" viewBox="0 0 60 40" width="70" height="46" style="position:absolute;left:40px;top:-38px" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"><path d="M6 18 Q30 -6 54 18"/><path d="M16 28 Q30 14 44 28"/></svg>
+    </div>
+    <div class="abs" id="isp" style="left:625px;top:380px;width:130px;height:180px">
+      <svg viewBox="0 0 40 56" width="130" height="180"><rect x="4" y="6" width="32" height="48" rx="3" fill="rgba(139,92,246,.35)" stroke="#fff" stroke-width="1.4"/>
+        <g fill="#fff" opacity=".85"><rect x="9" y="12" width="6" height="6"/><rect x="19" y="12" width="6" height="6"/><rect x="29" y="12" width="4" height="6"/><rect x="9" y="24" width="6" height="6"/><rect x="19" y="24" width="6" height="6"/><rect x="29" y="24" width="4" height="6"/><rect x="9" y="36" width="6" height="6"/><rect x="19" y="36" width="6" height="6"/></g></svg>
+    </div>
+    <div class="abs" id="dc4" style="left:1440px;top:350px;width:160px;height:240px">
+      <div class="rack" style="left:0;top:0;width:78px;height:240px;padding:8px 6px"><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div></div>
+      <div class="rack" style="left:86px;top:0;width:78px;height:240px;padding:8px 6px"><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div><div style="height:30px;margin-bottom:8px"></div></div>
+    </div>
+    <div class="lbl" id="l4a" style="left:305px;top:575px;width:200px">Your home</div>
+    <div class="lbl" id="l4b" style="left:590px;top:575px;width:200px">Internet<br>provider</div>
+    <div class="lbl" id="l4c" style="left:860px;top:775px;width:400px">Undersea fibre cable<small>pulses of light in glass</small></div>
+    <div class="lbl" id="l4d" style="left:1410px;top:615px;width:220px">Data center</div>
+  </div>
+</div>
+
+<!-- ===== G5 server ===== -->
+<div id="G5" class="scene clip" data-start="{{start:G5}}" data-duration="{{dur:G5}}" data-track-index="{{track:G5}}">
+  <div class="stage">
+    <div class="hd" id="h5">The server <span class="g">answers</span></div>
+    <div class="abs" id="lap" style="left:330px;top:420px;width:240px;height:200px">
+      <div class="abs" style="left:20px;top:0;width:200px;height:130px;border-radius:14px;background:#10204a;border:3px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.5)"><div class="abs" id="lapscr" style="left:10px;top:10px;right:10px;bottom:10px;border-radius:6px;background:rgba(56,189,248,.15)"></div></div>
+      <div class="abs" style="left:0;top:136px;width:240px;height:16px;border-radius:8px;background:#fff"></div>
+    </div>
+    <div class="lbl" id="l5a" style="left:290px;top:650px;width:320px">Your device</div>
+    <div class="rack" id="r1" style="left:1220px;top:360px"><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="rack" id="r2" style="left:1360px;top:360px"><div></div><div></div><div></div><div></div><div></div><div></div></div><div class="rack" id="r3" style="left:1500px;top:360px"><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="lbl" id="l5b" style="left:1220px;top:770px;width:392px">Data center</div>
+    <div class="tag" id="tq" style="left:760px;top:430px;background:rgba(56,189,248,.22);color:#7dd3fc;border:1.5px solid #38bdf8">request →</div>
+    <div class="tag" id="ts" style="left:740px;top:700px;background:rgba(52,211,153,.2);color:#6ee7b7;border:1.5px solid #34d399">← response</div>
+    <div id="pks5"></div>
+    <div class="flash" id="flash5" style="opacity:0;inset:auto;left:1150px;top:300px;width:520px;height:520px"></div>
+  </div>
+</div>
+
+<!-- ===== G6 reassemble ===== -->
+<div id="G6" class="scene clip" data-start="{{start:G6}}" data-duration="{{dur:G6}}" data-track-index="{{track:G6}}">
+  <div class="stage">
+    <div class="hd" id="h6">Back in <span class="c">order</span></div>
+    <div id="slots"></div>
+    <div id="pks6"></div>
+    <div class="tag" id="ok6" style="left:960px;top:312px;margin-left:-110px;background:rgba(52,211,153,.2);color:#6ee7b7;border:1.5px solid #34d399;opacity:0">✓ 6 of 6 packets</div>
+    <div class="win" id="win6" style="left:560px;top:400px;width:800px;height:500px;opacity:0">
+      <div class="wbar"><i></i><i></i><i></i><div class="url">example.com</div></div>
+      <div class="abs" id="w6a" style="left:40px;top:90px;width:380px;height:42px;border-radius:12px;background:#0b1633"></div>
+      <div class="abs" id="w6b" style="left:40px;top:156px;width:720px;height:170px;border-radius:18px;background:linear-gradient(120deg,#38bdf8,#8b5cf6)"></div>
+      <div class="wl" id="w6c" style="left:40px;top:356px;width:700px"></div><div class="wl" id="w6d" style="left:40px;top:392px;width:620px"></div><div class="wl" id="w6e" style="left:40px;top:428px;width:520px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== G7 HTTPS ===== -->
+<div id="G7" class="scene clip" data-start="{{start:G7}}" data-duration="{{dur:G7}}" data-track-index="{{track:G7}}">
+  <div class="stage">
+    <div class="hd" id="h7">Locked with <span class="g">HTTPS</span></div>
+    <div class="card" id="ya" style="left:310px;top:440px;width:300px;height:200px;padding:26px;text-align:center"><small>YOU SEND</small><div class="mono" id="msgA" style="margin-top:34px;font-size:40px">Hello!</div></div>
+    <div class="card" id="yb" style="left:1310px;top:440px;width:300px;height:200px;padding:26px;text-align:center"><small>SITE GETS</small><div class="mono g" id="msgB" style="margin-top:34px;font-size:40px;height:48px"></div></div>
+    <div class="abs" id="pipe" style="left:640px;top:508px;width:640px;height:64px;border-radius:32px;background:linear-gradient(180deg,rgba(56,189,248,.35),rgba(139,92,246,.35));border:2px solid rgba(255,255,255,.35)"></div>
+    <div class="abs" id="lockic" style="left:900px;top:330px;width:120px;height:120px">
+      <svg viewBox="0 0 24 24" width="120" height="120" fill="none" stroke="#34d399" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="rgba(52,211,153,.25)"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </div>
+    <div class="mono abs" id="mv" style="left:0;top:0;width:200px;height:56px;border-radius:14px;background:#fff;color:#0b1633;text-align:center;font-size:30px;line-height:56px;opacity:0">Hello!</div>
+    <div class="abs" id="snoop" style="left:690px;top:680px;width:540px;text-align:center;opacity:0">
+      <svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+      <div class="mono" style="font-size:26px;margin-top:8px;color:#fff">Anyone watching sees only<br><span id="snp" style="color:#fb923c">7f3a9c1e</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== G8 outro ===== -->
+<div id="G8" class="scene clip" data-start="{{start:G8}}" data-duration="{{dur:G8}}" data-track-index="{{track:G8}}">
+  <div class="stage">
+    <svg class="abs" style="left:0;top:0;width:1920px;height:1080px" viewBox="0 0 1920 1080" id="mesh"></svg>
+    <div id="mnodes"></div>
+    <div class="hd" id="h8" style="top:64px;font-size:92px">A network of <span class="c">networks.</span></div>
+    <div class="abs" id="mk" style="left:0;width:1920px;top:880px;text-align:center;opacity:0"><span class="pill">Made with <span class="a">FrameFlow</span></span></div>
+  </div>
+</div>
+
+<div id="caps" class="layer clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="7">
+  {{CAPS}}
+</div>
+{{AUDIO}}
+</div>
+
+<script src="assets/motion-kit.js"></script>
+<script>
+const TL=/*__TLN__*/null, G=TL.G, LN=TL.lines;
+const tl=gsap.timeline({paused:true});
+const gs=k=>G[k].s, ge=k=>G[k].e;
+const lt=(i,o=0)=>LN[i].start+o;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st=k=>$('#'+k+' .stage');
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(p,tag,at)=>{const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);p.appendChild(e);return e};
+const typeTo=(el,text,t,d)=>{const o={n:0};tl.to(o,{n:text.length,duration:d,ease:'none',onUpdate:()=>{el.textContent=text.slice(0,Math.round(o.n))}},t)};
+// position along a polyline at progress p (0..1)
+const along=(pts,p)=>{let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  let r=p*L;for(let i=0;i<seg.length;i++){if(r<=seg[i]||i===seg.length-1){const f=Math.min(1,r/seg[i]);return{x:pts[i][0]+(pts[i+1][0]-pts[i][0])*f,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*f}}r-=seg[i]}};
+const fly=(el,pts,t,d,ease='none',off=[0,0])=>{const o={p:0};
+  tl.fromTo(el,{opacity:0},{opacity:1,duration:.12},t);
+  tl.to(o,{p:1,duration:d,ease,onUpdate:()=>{const q=along(pts,o.p);gsap.set(el,{x:q.x+off[0],y:q.y+off[1]})}},t);};
+const COL=['#38bdf8','#fbbf24','#34d399','#f472b6','#a78bfa','#fb923c'];
+const mkPk=(host,i,txt)=>{const d=document.createElement('div');d.className='pk';d.style.background=COL[(i)%6];d.style.color=COL[(i)%6];d.innerHTML=`<b></b><span style="color:#06122b">${txt??(i+1)}</span>`;host.appendChild(d);return d};
+
+// ---- captions
+$$('.cap').forEach(c=>{const a=+c.dataset.t0,b=+c.dataset.t1;
+  tl.fromTo(c,{opacity:0,y:14},{opacity:1,y:0,duration:.18,ease:'power2.out'},a).to(c,{opacity:0,duration:.12},b-.12)});
+
+// ---- background drift
+tl.to('#o1',{x:160,y:120,duration:TL.total,ease:'sine.inOut'},0).to('#o2',{x:-200,y:-120,duration:TL.total,ease:'sine.inOut'},0).to('#o3',{x:260,y:-80,duration:TL.total,ease:'sine.inOut'},0);
+
+// ---- scene transitions (zoom-through)
+['G2','G3','G4','G5','G6','G7','G8'].forEach(k=>MK.zoomIn(tl,'#'+k,gs(k)+.08,.5));
+['G1','G2','G3','G4','G5','G6','G7'].forEach(k=>MK.zoomOut(tl,'#'+k,ge(k)-.65,.32));
+
+/* ================= G1 ================= */
+{
+  const t0=lt(0),t1=lt(1),click=t0+1.7;
+  MK.kinetic(tl,$('#h1'),.05,{d:.55});
+  tl.to('#h1',{opacity:0,y:-24,duration:.25},click+.25);
+  tl.set('#h1b',{opacity:1},click+.4);MK.kinetic(tl,$('#h1b'),click+.4,{d:.5});
+  tl.to('#h1b',{opacity:0,y:-24,duration:.3},t1-.35);
+  MK.cursor(tl,st('G1'),$('#cur1'),[{t:.3,x:1380,y:820},{t:click-.05,x:1010,y:580}],[{t:click}]);
+  tl.to('#cur1',{opacity:0,duration:.2},click+.5);
+  tl.to('#lnk',{scale:.95,duration:.08,transformOrigin:'50% 50%'},click).to('#lnk',{opacity:0,duration:.2},click+.1);
+  tl.fromTo('#page1',{opacity:0,y:20},{opacity:1,y:0,duration:.45,ease:'power2.out'},click+.15);
+  MK.push(tl,'#win1',.2,t1-.6,1.05);
+  // across the world and back
+  tl.to('#win1',{opacity:0,scale:.82,x:-120,duration:.45,ease:'power2.in'},t1-.45);
+  tl.fromTo('#flash',{opacity:0},{opacity:.7,duration:.1},t1-.05).to('#flash',{opacity:0,duration:.5},t1+.05);
+  tl.fromTo('#globe',{opacity:0,scale:.7,transformOrigin:'960px 570px'},{opacity:1,scale:1,transformOrigin:'960px 570px',duration:.8,ease:'expo.out'},t1-.05);
+  tl.set('#h1c',{opacity:1},t1+.1);MK.kinetic(tl,$('#h1c'),t1+.1,{d:.55});
+  MK.draw(tl,$('#arcA'),t1+.5,.8);MK.draw(tl,$('#arcB'),t1+2.2,.8);
+  MK.pulse(tl,$('#arcA'),t1+.9,1.0);
+  tl.fromTo('#ringB',{attr:{r:16},opacity:0},{attr:{r:70},opacity:.9,duration:.7,ease:'power2.out'},t1+1.8).to('#ringB',{opacity:0,duration:.3},t1+2.4);
+  MK.pulse(tl,$('#arcB'),t1+2.4,1.0);
+  tl.fromTo('#ringA',{attr:{r:16},opacity:0},{attr:{r:70},opacity:.9,duration:.7,ease:'power2.out'},t1+3.35).to('#ringA',{opacity:0,duration:.3},t1+3.9);
+}
+
+/* ================= G2 ================= */
+{
+  const L=lt(2);
+  MK.kinetic(tl,$('#h2'),gs('G2')+.15);
+  MK.pop(tl,'#bc',L+.2,{s:.85});
+  typeTo($('#typed'),'example.com',L+.5,.9);
+  MK.draw(tl,$('#p21'),L+1.5,.4);MK.pulse(tl,$('#p21'),L+1.7,.5);
+  MK.float3d(tl,'#dc',L+1.8,.8,{ry:14,rx:6,y:50,x:-30});
+  tl.fromTo('#hl',{opacity:0,y:0},{opacity:1,y:0,duration:.3},L+2.8)
+    .to('#hl',{y:86,duration:.5,ease:'power2.inOut'},L+3.2);
+  tl.to('#dc',{boxShadow:'0 0 0 4px rgba(56,189,248,.8),0 30px 80px rgba(0,0,0,.45)',duration:.3},L+3.8);
+  MK.draw(tl,$('#p22'),L+4.6,.4);MK.pulse(tl,$('#p22'),L+4.8,.5);
+  MK.float3d(tl,'#rc',L+5.0,.7,{ry:-14,rx:6,y:50,x:30});
+  typeTo($('#ipv'),'203.0.113.7',L+5.3,.8);
+}
+
+/* ================= G3 ================= */
+{
+  const L=lt(3),g=gs('G3');
+  MK.kinetic(tl,$('#h3'),g+.15);
+  const N={S:[400,536],T1:[700,330],T2:[1000,310],T3:[1280,350],M1:[720,536],M2:[1010,556],M3:[1270,540],B1:[700,760],B2:[1000,790],B3:[1280,745],D:[1530,536]};
+  const R=[['S','T1','T2','T3','D'],['S','M1','M2','M3','D'],['S','B1','B2','B3','D']];
+  const net=$('#net3'),nodes=$('#nodes3');
+  // cross links (dim) + route edges
+  [['T1','M1'],['M1','B1'],['T2','M2'],['M2','B2'],['T3','M3'],['M3','B3'],['T1','M2'],['B2','M3']].forEach(([a,b])=>svgEl(net,'path',{class:'edge dim',d:`M${N[a][0]} ${N[a][1]} L${N[b][0]} ${N[b][1]}`}));
+  const ed=[];R.forEach(r=>{for(let i=1;i<r.length;i++){const p=svgEl(net,'path',{class:'edge',d:`M${N[r[i-1]][0]} ${N[r[i-1]][1]} L${N[r[i]][0]} ${N[r[i]][1]}`});ed.push(p)}});
+  ed.forEach((p,i)=>MK.draw(tl,p,L+.1+i*.04,.5));
+  Object.entries(N).forEach(([k,[x,y]],i)=>{const d=document.createElement('div');d.className='nd';d.style.left=x+'px';d.style.top=y+'px';if(k==='S')d.style.borderColor='#34d399';if(k==='D')d.style.borderColor='#f472b6';nodes.appendChild(d);MK.pop(tl,d,L+.1+i*.06,{s:.3,y:0})});
+  tl.fromTo('#req',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.4,ease:MK.EZ.back},L+1.0);
+  // chop: request splits into 6 packets
+  const host=$('#pks3'),pk=[];
+  const GP=i=>[310+(i%3)*76,400+Math.floor(i/3)*76];
+  for(let i=0;i<6;i++){const p=mkPk(host,i);pk.push(p);}
+  tl.to('#req',{opacity:0,scale:.6,duration:.2},L+2.1);
+  pk.forEach((p,i)=>{tl.fromTo(p,{opacity:0,scale:.3,x:GP(i)[0],y:GP(i)[1]},{opacity:1,scale:1,x:GP(i)[0],y:GP(i)[1],duration:.35,ease:MK.EZ.back},L+2.1+i*.05)});
+  pk.forEach((p,i)=>{const r=R[i%3];const pts=[GP(i),...r.map(k=>[N[k][0]-32,N[k][1]-32])];pts[pts.length-1]=[N.D[0]-32+(Math.floor(i/3)?36:-36),N.D[1]-32+(i-2.5)*16];
+    const t=L+3.5+i*.3;tl.set(p,{opacity:1},t-.01);const o={p:0};
+    tl.to(o,{p:1,duration:2.5,ease:'power1.inOut',onUpdate:()=>{const q=along(pts,o.p);gsap.set(p,{x:q.x,y:q.y})}},t);});
+}
+
+/* ================= G4 ================= */
+{
+  const L=lt(4),g=gs('G4');
+  MK.kinetic(tl,$('#h4'),g+.15);
+  MK.pop(tl,'#home',L+.2,{s:.6});MK.pop(tl,'#l4a',L+.35,{s:.9,y:8});
+  tl.fromTo('#wifi',{opacity:0,y:8},{opacity:1,y:0,duration:.4,yoyo:true,repeat:3},L+.5);
+  const route=$('#route');
+  MK.draw(tl,route,L+1.0,5.2);
+  MK.pop(tl,'#isp',L+2.0,{s:.6});MK.pop(tl,'#l4b',L+2.2,{s:.9,y:8});
+  tl.fromTo('#sea',{opacity:0,y:60},{opacity:1,y:0,duration:.7,ease:'power3.out'},L+3.5);
+  MK.pop(tl,'#l4c',L+4.4,{s:.9,y:8});
+  tl.to('#wave',{x:-130,duration:5,ease:'none'},L+3.6);
+  MK.pop(tl,'#dc4',L+5.4,{s:.7});MK.pop(tl,'#l4d',L+5.6,{s:.9,y:8});
+  MK.pulse(tl,route,L+6.4,1.5);MK.pulse(tl,route,L+7.2,1.4);
+}
+
+/* ================= G5 ================= */
+{
+  const L=lt(5),g=gs('G5');
+  MK.kinetic(tl,$('#h5'),g+.15);
+  ['#r1','#r2','#r3'].forEach((s,i)=>MK.float3d(tl,s,L+.1+i*.15,.7,{ry:-18,rx:4,y:50,x:50}));
+  MK.pop(tl,'#lap',L+.3,{s:.7});MK.pop(tl,'#l5a',L+.5,{s:.9,y:8});MK.pop(tl,'#l5b',L+.6,{s:.9,y:8});
+  tl.fromTo('#tq',{opacity:0,x:-20},{opacity:1,x:0,duration:.4},L+1.4);
+  const q=mkPk($('#pks5'),0,'GET');q.style.width='96px';q.style.fontSize='24px';
+  fly(q,[[600,470],[1190,470]],L+1.9,.8,'power2.inOut');tl.to(q,{opacity:0,scale:.3,duration:.15},L+2.7);
+  tl.fromTo('#flash5',{opacity:0},{opacity:.6,duration:.12},L+2.7).to('#flash5',{opacity:0,duration:.5},L+2.8);
+  ['#r1','#r2','#r3'].forEach((s,i)=>tl.to(s,{boxShadow:'0 0 40px rgba(52,211,153,.8)',duration:.2,yoyo:true,repeat:1},L+2.7+i*.08));
+  tl.fromTo('#ts',{opacity:0,x:20},{opacity:1,x:0,duration:.4},L+3.5);
+  ['HTML','CSS','JS','IMG'].forEach((t,i)=>{const p=mkPk($('#pks5'),i+1,t);p.style.width='88px';p.style.fontSize='22px';
+    fly(p,[[1190,640],[600,640]],L+3.8+i*.28,1.3,'power2.inOut',[0,0]);tl.to(p,{opacity:0,scale:.4,duration:.15},L+3.8+i*.28+1.3);});
+  tl.to('#lapscr',{background:'rgba(52,211,153,.45)',duration:.4},L+5.4);
+}
+
+/* ================= G6 ================= */
+{
+  const L=lt(6),g=gs('G6');
+  MK.kinetic(tl,$('#h6'),g+.15);
+  const sx=i=>610+i*140, sy=240;
+  const slots=$('#slots');
+  for(let i=0;i<6;i++){const s=document.createElement('div');s.style.cssText=`position:absolute;left:${sx(i)}px;top:${sy}px;width:72px;height:72px;border-radius:16px;border:3px dashed rgba(255,255,255,.35)`;slots.appendChild(s);MK.pop(tl,s,L+.1+i*.05,{s:.5,y:0})}
+  const order=[2,0,4,1,3,5]; // packet number shown at each scattered spot
+  const spots=[[360,500],[560,640],[900,560],[1220,640],[1420,520],[1060,430]];
+  const host=$('#pks6');
+  const pk=[];
+  for(let n=0;n<6;n++){const p=mkPk(host,n);pk[n]=p;}
+  order.forEach((n,k)=>{const p=pk[n];const [x,y]=spots[k];
+    tl.fromTo(p,{opacity:0,scale:.4,x,y,rotation:(k%2?1:-1)*14},{opacity:1,scale:1,x,y,rotation:(k%2?1:-1)*14,duration:.45,ease:MK.EZ.back},L+.1+k*.1);
+    tl.to(p,{x:sx(n)-0,y:sy-0,rotation:0,duration:.7,ease:'power3.inOut'},L+1.3+n*.28);});
+  tl.fromTo('#ok6',{opacity:0,scale:.8},{opacity:1,scale:1,duration:.4,ease:MK.EZ.back},L+3.1);
+  tl.fromTo('#win6',{opacity:0,y:70,scale:.9},{opacity:1,y:0,scale:1,duration:.6,ease:MK.EZ.soft},L+3.3);
+  ['#w6a','#w6b','#w6c','#w6d','#w6e'].forEach((s,i)=>tl.fromTo(s,{opacity:0,x:-40},{opacity:1,x:0,duration:.4,ease:MK.EZ.out},L+3.7+i*.18));
+  MK.push(tl,'#win6',L+4.5,1.4,1.04);
+}
+
+/* ================= G7 ================= */
+{
+  const L=lt(7),g=gs('G7');
+  MK.kinetic(tl,$('#h7'),g+.15);
+  MK.float3d(tl,'#ya',L+.2,.7,{ry:14,rx:4,y:40,x:-30});MK.float3d(tl,'#yb',L+.3,.7,{ry:-14,rx:4,y:40,x:30});
+  tl.fromTo('#pipe',{opacity:0,scaleX:.2,transformOrigin:'0% 50%'},{opacity:1,scaleX:1,duration:.7,ease:'power3.out'},L+.5);
+  MK.pop(tl,'#lockic',L+1.6,{s:.4,y:0});
+  // message travels, scrambles under the lock, arrives readable
+  const mv=$('#mv');const A=[670,516],B=[1260-200,516];
+  const CH='7f3a9c1e5b2d#%&@x9QzK';
+  const scr=(final,p)=>{let s='';for(let i=0;i<final.length;i++){s+=(p>.5||final[i]===' ')?final[i]:CH[Math.floor((i*7+Math.floor(p*40)*3)%CH.length)]}return s};
+  const o={p:0};tl.fromTo(mv,{opacity:0,x:A[0],y:A[1]},{opacity:1,x:A[0],y:A[1],duration:.15},L+1.3);
+  tl.to(o,{p:1,duration:2.6,ease:'none',onUpdate:()=>{const x=A[0]+(B[0]-A[0])*o.p;gsap.set(mv,{x,y:A[1]});
+    const mid=o.p>.28&&o.p<.72;mv.textContent=mid?['7f3a9c1e','a91#x7Qz','3d%e5b2@','Zk8&f21c'][Math.floor(o.p*30)%4]:'Hello!';
+    mv.style.background=mid?'#fb923c':'#fff';mv.style.color=mid?'#fff':'#0b1633'}},L+1.5);
+  tl.to(mv,{opacity:0,duration:.15},L+4.1);
+  typeTo($('#msgB'),'Hello!',L+4.1,.4);
+  tl.fromTo('#snoop',{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L+2.6);
+  const so={p:0};tl.to(so,{p:1,duration:1.6,ease:'none',onUpdate:()=>{$('#snp').textContent=['7f3a9c1e','a91#x7Qz','3d%e5b2@','Zk8&f21c','e4#7Pq0a'][Math.floor(so.p*14)%5]}},L+2.7);
+}
+
+/* ================= G8 ================= */
+{
+  const L=lt(8),g=gs('G8');
+  MK.kinetic(tl,$('#h8'),g+.2,{d:.7});
+  // mesh of nodes (seeded, deterministic)
+  let s=7;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+  const P=[];for(let i=0;i<26;i++){let x,y,ok,tries=0;do{x=380+rnd()*1160;y=270+rnd()*560;ok=P.every(q=>Math.hypot(q[0]-x,q[1]-y)>120);tries++}while(!ok&&tries<60);P.push([x,y])}
+  const mesh=$('#mesh'),host=$('#mnodes');const links=[];
+  P.forEach((a,i)=>{const near=P.map((b,j)=>[j,Math.hypot(a[0]-b[0],a[1]-b[1])]).filter(([j])=>j>i).sort((m,n)=>m[1]-n[1]).slice(0,2);
+    near.forEach(([j,d])=>{if(d<330)links.push(svgEl(mesh,'path',{class:'edge dim',d:`M${a[0].toFixed(0)} ${a[1].toFixed(0)} L${P[j][0].toFixed(0)} ${P[j][1].toFixed(0)}`}))})});
+  links.forEach((p,i)=>MK.draw(tl,p,L+.2+(i%12)*.07,.5));
+  P.forEach(([x,y],i)=>{const d=document.createElement('div');d.className='nd';d.style.width=d.style.height=(22+(i%3)*8)+'px';d.style.margin=`-${(22+(i%3)*8)/2}px 0 0 -${(22+(i%3)*8)/2}px`;d.style.left=x+'px';d.style.top=y+'px';d.style.borderColor=COL[i%6];host.appendChild(d);MK.pop(tl,d,L+.1+i*.05,{s:.2,y:0})});
+  [3,9,14,20,26,31].forEach((k,i)=>{if(links[k]){MK.pulse(tl,links[k],L+1.8+i*.35,.8);MK.pulse(tl,links[k],L+4.2+i*.3,.8);MK.pulse(tl,links[k],L+6.3+i*.3,.8)}});
+  tl.to(['#mesh','#mnodes'],{scale:1.06,transformOrigin:'960px 560px',duration:ge('G8')-g,ease:'sine.inOut'},g+.2);
+  tl.fromTo('#mk',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:MK.EZ.out},L+3.6);
+}
+
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+tl.seek(0);
+</script>
+</body>
+</html>

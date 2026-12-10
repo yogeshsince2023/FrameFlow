@@ -119,6 +119,7 @@ Full rules in `references/storyboard-and-style.md`. The ones that matter most:
 | `scripts/blender.mjs` + `assets/blender/scene3d.py` | Optional 3D phone/laptop/grid/logo layers rendered with Blender |
 | `scripts/extract_pdf_images.py` | Pull UI screenshots out of a product PDF |
 | `assets/hooks.json` | Curated high-retention opening hook recipes |
+| `assets/explainer-example/` | A finished 60 s concept explainer with no product (how the internet works): packets, drawn routes, sorting, scramble. Copy it for educational topics; build with `--crop 1480` for tall ratios |
 | `assets/motion-kit.js` | Motion helpers: kinetic text, counters, drawn lines, cursor, 3D float, push-in |
 | `assets/promo-example/` | A finished 60 s promo to copy from (template, groups, sfx) |
 | `scripts/qc_video.mjs` | Technical check of a finished file |
