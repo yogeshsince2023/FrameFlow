@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width={{W}}, height={{H}}" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:"PJS";src:url("assets/PlusJakartaSans.ttf");font-weight:200 800}
+@font-face{font-family:"Inter";src:url("assets/Inter-400.woff2");font-weight:400}
+@font-face{font-family:"Inter";src:url("assets/Inter-700.woff2");font-weight:600 800}
+:root{--wa:#25D366;--em:#22c07a;--gold:#F6B817;--ink:#0d1c15;--grn:#063F27}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:{{W}}px;height:{{H}}px;overflow:hidden;background:#06120d;font-family:"Inter","PJS",sans-serif}
+#root{position:relative;width:{{W}}px;height:{{H}}px;overflow:hidden}
+.scene,.layer{position:absolute;left:0;top:0;width:{{W}}px;height:{{H}}px;overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:translate(var(--tx,0px),var(--ty,0px)) scale(var(--ss,1))}
+.port .stage{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 90px,#000 calc(100% - 90px),transparent 100%)}
+.port #lock .lockup{transform:scale(var(--ls,1.7));transform-origin:center top}
+.land #lock .lockup{transform:scale(var(--ls,1));transform-origin:left top}
+.abs{position:absolute}
+/* background */
+#bg{background:linear-gradient(160deg,#07140f 0%,#0a1a17 45%,#0B1020 100%)}
+.orb{position:absolute;border-radius:50%}
+#o1{width:1100px;height:1100px;left:-250px;top:-350px;background:radial-gradient(circle,rgba(34,192,122,.34),rgba(34,192,122,0) 65%)}
+#o2{width:1000px;height:1000px;right:-300px;bottom:-400px;background:radial-gradient(circle,rgba(246,184,23,.22),rgba(246,184,23,0) 65%)}
+#o3{width:900px;height:900px;left:35%;top:30%;background:radial-gradient(circle,rgba(60,90,255,.16),rgba(60,90,255,0) 65%)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:46px 46px}
+/* type */
+.hd{position:absolute;left:0;width:1920px;top:52px;text-align:center;font:800 74px/1.05 "PJS";letter-spacing:-.02em;color:#fff}
+.sub{position:absolute;left:0;width:1920px;text-align:center;font:600 36px/1.2 "PJS";color:#b9cbc1}
+.g{color:var(--wa)}.y{color:var(--gold)}
+/* lockup */
+.lockup{display:flex;align-items:center;gap:14px;color:#fff}
+.lockup img{width:56px;height:56px}
+.lockup .t{display:flex;flex-direction:column;line-height:1}
+.lockup b{font:800 34px/1 "PJS";letter-spacing:-.02em}
+.lockup b i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--wa);margin-left:4px;vertical-align:top;margin-top:5px}
+.lockup span{font:700 12px/1 "Inter";letter-spacing:.14em;color:#9fb5a9;margin-top:6px}
+#lock{opacity:0}
+.land #lock{left:calc(56px*var(--ls,1));top:calc(34px*var(--ls,1));width:auto;height:auto}
+.port #lock{left:0;top:var(--lt,170px);height:320px;align-items:flex-start;display:flex;justify-content:center}
+/* captions */
+.cap{position:absolute;left:0;width:{{W}}px;text-align:center;opacity:0}
+.cap span{display:inline-block;max-width:{{W}}px;padding:10px 26px;border-radius:18px;background:rgba(5,16,11,.74);color:#fff;font:800 42px/1.2 "PJS"}
+.land .cap{bottom:calc(52px*var(--ls,1))}.land .cap span{font-size:calc(42px*var(--ls,1))}
+.port .cap{top:var(--ct,1470px)}.port .cap span{font-size:var(--cf,44px);max-width:var(--cw,960px)}
+/* app window */
+.win{position:absolute;background:#f6f9f7;border-radius:20px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 10px rgba(255,255,255,.07),0 0 0 11px rgba(255,255,255,.18);overflow:hidden;color:var(--ink);font-family:"Inter"}
+.bar{position:absolute;left:0;right:0;top:0;height:52px;background:#fff;border-bottom:1px solid #e3ebe6;display:flex;align-items:center;padding:0 22px;font-weight:800;font-size:18px;gap:12px}
+.bar .live{margin-left:auto;font-weight:600;font-size:15px;color:#506258}
+.bar .live:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--em);margin-right:8px}
+.card{background:#fff;border-radius:16px;border:1px solid #e3ebe6;box-shadow:0 8px 24px rgba(13,28,21,.07)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;font:700 18px/1 "Inter"}
+.pg{background:#dff5ea;color:#0a6b43}.py{background:#fff1c9;color:#8a5f00}.pr{background:#fde3e3;color:#b42323}.pb{background:#e2ecff;color:#2c4fb8}
+.dark{background:#0d241a;color:#fff}
+.row{position:absolute;left:0;width:300px;height:84px;padding:12px 16px;display:flex;gap:12px;border-bottom:1px solid #edf2ef;background:#fff}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:#dfe9e3;color:#0a4d30;font:800 18px/48px "PJS";text-align:center}
+.row b{display:block;font-size:16px;font-weight:700}
+.row s{display:block;text-decoration:none;font-size:13.5px;color:#43534a;margin-top:4px;white-space:nowrap;overflow:hidden;width:180px}
+.row em{position:absolute;right:14px;top:14px;font-style:normal;font-size:12px;color:#54645b}
+.unread{position:absolute;right:14px;top:40px;width:24px;height:24px;border-radius:50%;background:#0a7a4c;color:#fff;font:800 13px/24px "Inter";text-align:center}
+.msg{position:absolute;max-width:430px;padding:14px 18px;border-radius:16px;font-size:18px;line-height:1.35}
+.in{background:#fff;border:1px solid #e3ebe6;border-top-left-radius:4px}
+.out{background:#0b4a33;color:#fff;border-top-right-radius:4px}
+.btn{position:absolute;display:flex;align-items:center;justify-content:center;font:700 17px/1 "Inter"}
+.cur{position:absolute;left:0;top:0;width:34px;height:34px;opacity:0;z-index:50;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.ripple{position:absolute;width:56px;height:56px;border-radius:50%;border:4px solid rgba(34,192,122,.95);background:rgba(34,192,122,.22);opacity:0;z-index:49}
+/* phone */
+.phone{position:absolute;width:265px;height:573px;border-radius:44px;background:#0c120f;padding:10px;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 2px #26332c,0 0 0 3px rgba(255,255,255,.12)}
+.phone .scr{width:100%;height:100%;border-radius:34px;overflow:hidden;background:#ece5dd;position:relative}
+.phone img{width:100%;display:block}
+/* flow */
+.node{position:absolute;width:180px;height:72px;border-radius:14px;background:#fff;border:1px solid #dfe8e2;box-shadow:0 10px 26px rgba(13,28,21,.12);display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--ink)}
+.node i{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.node b{display:block;font:800 15.5px/1.1 "Inter"}
+.node u{display:block;text-decoration:none;font:500 13.5px/1.2 "Inter";color:#43534a;margin-top:3px}
+.edge{fill:none;stroke:#1f9c64;stroke-width:3.5;stroke-linecap:round}
+.pulse{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 9px #22c07a) drop-shadow(0 0 16px #22c07a)}
+/* toggle */
+.tgl{position:absolute;width:76px;height:40px;border-radius:20px;background:#cfd8d3}
+.tgl i{position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+/* kanban */
+.col{position:absolute;top:0;width:300px;height:560px;border-radius:16px;background:#eaf1ed;padding:14px}
+.col h4{font:800 18px "Inter";margin-bottom:12px;display:flex;justify-content:space-between}
+.lead{height:84px;border-radius:12px;background:#fff;border:1px solid #e0e9e4;padding:12px 14px;margin-bottom:12px;font:700 17px "Inter"}
+.lead s{display:block;text-decoration:none;font:500 14px "Inter";color:#43534a;margin-top:5px}
+.fld{position:absolute;left:36px;right:36px;height:74px}
+.fld label{display:block;font:700 13px "Inter";letter-spacing:.08em;color:#43534a;text-transform:uppercase}
+.fld div{margin-top:6px;height:44px;border-radius:10px;border:1px solid #d5e0da;background:#fff;padding:0 14px;font:600 20px/44px "Inter"}
+.tri{position:absolute;left:0;width:1920px;top:52px;text-align:center;font:800 74px/1.05 "PJS";color:#fff}
+.tri span{display:inline-block;margin:0 22px;opacity:.3}
+/* kpi */
+.kpi{position:absolute;width:320px;height:108px;padding:16px 20px}
+.kpi small{display:block;font:600 15px "Inter";color:#43534a}
+.kpi strong{display:block;font:800 40px/1.1 "PJS";margin-top:6px;color:var(--ink)}
+/* G8 */
+.ind{position:absolute;left:310px;width:590px;height:84px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:20px;padding:0 24px;font:800 34px "PJS";color:#fff}
+.ind svg{width:40px;height:40px;fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tile{position:absolute;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff}
+/* G9 */
+.gc{position:absolute;width:520px;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.12)}
+.gc img{display:block;width:100%}
+.cta{position:absolute;left:660px;top:640px;width:600px;height:100px;border-radius:50px;background:var(--gold);color:var(--ink);font:800 34px/100px "PJS";text-align:center;overflow:hidden;box-shadow:0 20px 60px rgba(246,184,23,.4)}
+.shine{z-index:1;position:absolute;left:0;top:0;width:120px;height:100px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);opacity:0;transform:skewX(-20deg)}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 0%,rgba(190,255,220,.9) 25%,rgba(34,192,122,0) 70%);opacity:0}
+.bub{position:absolute;padding:20px 30px;border-radius:30px;background:#fff;color:var(--ink);font:700 32px/1.1 "Inter";box-shadow:0 18px 50px rgba(0,0,0,.45);white-space:nowrap}
+.bub:before{content:"";position:absolute;left:18px;bottom:-9px;width:22px;height:22px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.badge{position:absolute;min-width:76px;height:76px;border-radius:38px;background:#f04a4a;color:#fff;font:800 38px/76px "PJS";text-align:center;padding:0 16px;box-shadow:0 0 0 6px rgba(240,74,74,.28)}
+</style>
+</head>
+<body>
+<div id="root" class="{{ORI}}" data-composition-id="main" data-start="0" data-duration="{{TOTAL}}" data-width="{{W}}" data-height="{{H}}">
+
+<div id="bg" class="layer clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="5">
+  <div class="orb" id="o1"></div><div class="orb" id="o2"></div><div class="orb" id="o3"></div><div class="dots"></div>
+</div>
+
+<!-- ============ G1 hook + logo reveal ============ -->
+<div id="G1" class="scene clip" data-start="{{start:G1}}" data-duration="{{dur:G1}}" data-track-index="{{track:G1}}">
+  <div class="stage">
+    <div class="hd" id="h1">Drowning in <span class="g">WhatsApp</span> messages?</div>
+    <div class="abs" id="wa" style="left:860px;top:490px;width:200px;height:200px;border-radius:50%;background:var(--wa);box-shadow:0 0 120px rgba(37,211,102,.6);display:flex;align-items:center;justify-content:center">
+      <svg width="120" height="120" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.2 1.3.3.1.5.1.6-.1l.9-1.1c.2-.2.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
+    </div>
+    <div class="badge" id="bd" style="left:1008px;top:470px">0</div>
+    <div id="bubs"></div>
+    <img id="logo" class="abs" src="assets/logo.png" style="left:850px;top:150px;width:220px;height:220px;filter:drop-shadow(0 0 50px rgba(246,184,23,.55));opacity:0">
+    <div id="ring1" class="abs" style="left:860px;top:160px;width:200px;height:200px;border-radius:50%;border:5px solid var(--gold);opacity:0"></div>
+    <div id="ring2" class="abs" style="left:860px;top:160px;width:200px;height:200px;border-radius:50%;border:3px solid var(--wa);opacity:0"></div>
+    <div class="hd" id="meet" style="top:400px;font-size:132px;opacity:0">Meet <span class="y">Zyra.</span></div>
+    <div class="sub" id="meetsub" style="top:566px;font-size:46px;opacity:0">WhatsApp for business, <span class="g">done right.</span></div>
+    <div class="abs" id="meetb" style="left:0;width:1920px;top:690px;text-align:center;opacity:0">
+      <span class="pill" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:26px;padding:14px 28px;margin:0 8px">Official Meta Cloud API</span>
+      <span class="pill" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:26px;padding:14px 28px;margin:0 8px">Web + iOS + Android</span>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<!-- ============ G3 shared inbox ============ -->
+<div id="G3" class="scene clip" data-start="{{start:G3}}" data-duration="{{dur:G3}}" data-track-index="{{track:G3}}">
+  <div class="stage">
+    <div class="hd" id="h3">One inbox. <span class="g">Whole team.</span></div>
+    <div class="win" id="w3" style="left:310px;top:170px;width:1000px;height:690px">
+      <div class="bar"><span>Inbox</span><span class="live">Nova Retail</span></div>
+      <div class="abs" style="left:0;top:52px;width:300px;bottom:0;border-right:1px solid #e3ebe6;background:#fff;overflow:hidden">
+        <div style="height:60px;padding:14px 16px;font:800 20px 'Inter'">Conversations <span class="pill pg" style="font-size:13px;padding:4px 10px">17</span></div>
+        <div id="rows3" class="abs" style="left:0;top:60px;width:300px;height:560px"></div>
+      </div>
+      <div class="abs" style="left:300px;top:52px;right:0;bottom:0;background:#f1f6f3" id="conv">
+        <div class="abs" style="left:0;top:0;right:0;height:70px;background:#fff;border-bottom:1px solid #e3ebe6">
+          <div class="av abs" style="left:20px;top:11px">R</div>
+          <div class="abs" style="left:82px;top:13px;font:800 20px 'Inter'">Rahul Gupta</div>
+          <div class="abs" style="left:82px;top:40px;font:500 14px 'Inter';color:#43534a">WhatsApp · +91 98••• ••210</div>
+          <div class="btn" id="asg" style="right:24px;left:auto;top:14px;width:150px;height:42px;border-radius:10px;border:1.5px solid #0a6b43;color:#0a6b43;background:#fff;position:absolute">Assign ▾</div>
+        </div>
+        <div class="abs" id="tg1" style="left:20px;top:82px"><span class="pill pr" style="font-size:16px">hot-lead</span></div>
+        <div class="abs" id="tg2" style="left:128px;top:82px"><span class="pill pb" style="font-size:16px">booking</span></div>
+        <div class="msg in" id="m1" style="left:20px;top:150px">Hi! Is the Goa package available this weekend?</div>
+        <div class="msg out" id="m2" style="right:20px;top:250px">Yes! Priya will share the details now.</div>
+        <div class="abs" style="left:20px;right:20px;bottom:18px;height:50px;border-radius:12px;background:#fff;border:1px solid #dbe5df;font:500 16px/50px 'Inter';color:#54645b;padding-left:16px">Type a message across WhatsApp…</div>
+        <div id="menu" class="card abs" style="left:520px;top:62px;width:170px;padding:8px;opacity:0;z-index:5">
+          <div style="height:44px;line-height:44px;padding:0 12px;border-radius:8px;font:700 17px 'Inter';background:#dff5ea;color:#0a6b43">Priya · Sales</div>
+          <div style="height:44px;line-height:44px;padding:0 12px;font:600 17px 'Inter';color:#3b4a42">Alex · Support</div>
+        </div>
+        <div id="toast" class="abs pill pg" style="left:300px;top:200px;opacity:0;font-size:17px;box-shadow:0 10px 30px rgba(10,107,67,.3)">✓ Assigned to Priya</div>
+      </div>
+    </div>
+    <div class="phone" id="ph3" style="left:1345px;top:230px"><div class="scr"><img src="assets/mobile.jpg"></div></div>
+    <div class="abs" id="wm" style="left:1345px;width:265px;top:826px;text-align:center"><span class="pill py" style="font-size:20px">Web + Mobile</span></div>
+    <svg id="cur3" class="cur" viewBox="0 0 24 24"><path d="M3 2l17 8-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div id="mc" class="abs" style="left:738px;top:300px"><span class="pill pb" style="font-size:16px">booking</span></div>
+  </div>
+</div>
+
+<!-- ============ G4 flow builder ============ -->
+<div id="G4" class="scene clip" data-start="{{start:G4}}" data-duration="{{dur:G4}}" data-track-index="{{track:G4}}">
+  <div class="stage">
+    <div class="hd" id="h4">Automate the <span class="g">follow-up.</span></div>
+    <div class="sub" id="s4" style="top:140px;font-size:34px">No code. Just <span class="y">drag &amp; drop.</span></div>
+    <div class="win" id="w4" style="left:310px;top:210px;width:1000px;height:650px;background:#f2f7f4">
+      <div class="bar"><span>Flow builder</span><span class="live">Post-trip review</span></div>
+      <div class="abs" style="left:0;top:52px;right:0;bottom:0;background-image:radial-gradient(#cdd9d2 1.5px,transparent 1.5px);background-size:26px 26px"></div>
+      <svg class="abs" style="left:0;top:52px" width="1000" height="598" viewBox="0 0 1000 598" id="svg4">
+        <path class="edge" id="e1" d="M210,96 H270"/><path class="edge" id="e2" d="M450,96 H510"/><path class="edge" id="e3" d="M690,96 H750"/>
+        <path class="edge" id="e4" d="M840,132 C840,200 740,210 740,268"/>
+        <path class="edge" id="e5" d="M740,340 C740,395 620,395 620,448"/><path class="edge" id="e6" d="M740,340 C740,395 860,395 860,448"/>
+      </svg>
+      <div class="node" id="n1" style="left:30px;top:112px"><i style="background:#dff5ea"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0a6b43"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></i><div><b>Trigger</b><u>Booking confirmed</u></div></div>
+      <div class="node" id="n2" style="left:270px;top:112px"><i style="background:#e2ecff"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2c4fb8" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></i><div><b>Condition</b><u>Tour completed</u></div></div>
+      <div class="node" id="n3" style="left:510px;top:112px"><i style="background:#fff1c9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a5f00" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>Wait</b><u>3 days</u></div></div>
+      <div class="node" id="n4" style="left:750px;top:112px"><i style="background:#dff5ea"><svg width="20" height="20" viewBox="0 0 24 24" fill="#0a6b43"><path d="M2 21l20-9L2 3v7l14 2-14 2z"/></svg></i><div><b>Send template</b><u>Review request</u></div></div>
+      <div class="node" id="n5" style="left:650px;top:290px"><i style="background:#fff1c9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a5f00" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><div><b>Wait for reply</b><u>Customer reply</u></div></div>
+      <div class="node" id="b1" style="left:530px;top:500px"><i style="background:#dff5ea"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a6b43" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg></i><div><b>Responded</b><u>Send thank-you</u></div></div>
+      <div class="node" id="b2" style="left:770px;top:500px"><i style="background:#fde3e3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b42323" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></i><div><b>No response</b><u>Send reminder</u></div></div>
+      <div class="card abs" id="pubc" style="left:30px;top:340px;width:330px;height:170px;padding:22px">
+        <div style="font:600 14px 'Inter';color:#43534a;letter-spacing:.08em">FLOW</div>
+        <div style="font:800 24px 'Inter';margin-top:4px">Post-trip review</div>
+        <div class="tgl" id="tgl" style="left:22px;top:98px"><i id="knob"></i></div>
+        <div id="pubt" style="position:absolute;left:112px;top:106px;font:800 22px 'Inter';color:#54645b">Draft</div>
+      </div>
+      <div class="abs" style="left:30px;bottom:12px;font:500 13px 'Inter';color:#54645b">Illustrative flow</div>
+    </div>
+    <div class="phone" id="ph4" style="left:1345px;top:230px">
+      <div class="scr">
+        <div class="abs" style="left:0;right:0;top:0;height:78px;background:#0f6b45;color:#fff;padding:18px 16px;display:flex;gap:10px;align-items:center">
+          <div style="width:42px;height:42px;border-radius:50%;background:#fff;color:#0f6b45;font:800 18px/42px 'PJS';text-align:center">G</div>
+          <div style="font:700 17px/1.15 'Inter'">Goa Holidays<br><span style="font:500 12px 'Inter';opacity:.8">Business account</span></div>
+        </div>
+        <div class="msg in" id="pm1" style="left:12px;top:104px;max-width:215px;font-size:16px;padding:12px 14px">Hi Rahul, how was your Goa trip? We'd love your feedback.
+          <div style="margin-top:10px;border-top:1px solid #e3ebe6;padding-top:9px;text-align:center;color:#1d6fe0;font-weight:700">Share your review</div></div>
+        <div class="msg" id="pm2" style="right:12px;top:290px;max-width:150px;font-size:16px;background:#d9fdd3;padding:12px 14px;border-top-right-radius:4px">Loved it! 5 stars</div>
+      </div>
+    </div>
+    <div class="abs" style="left:1345px;width:265px;top:822px;text-align:center;font:500 13px 'Inter';color:#8fa399">Illustrative message</div>
+    <div id="mc4" class="abs" style="left:0;top:0;opacity:0"><span class="pill pb" style="font-size:16px">booking</span></div>
+  </div>
+</div>
+
+<!-- ============ G5 broadcast ============ -->
+<div id="G5" class="scene clip" data-start="{{start:G5}}" data-duration="{{dur:G5}}" data-track-index="{{track:G5}}">
+  <div class="stage">
+    <div class="hd" id="h5">Reach thousands <span class="g">in one click.</span></div>
+    <div class="win" id="w5" style="left:310px;top:190px;width:1300px;height:670px">
+      <div class="bar"><span>Broadcast · New campaign</span><span class="live">Nova Retail</span></div>
+      <div class="abs" style="left:34px;top:84px;width:560px;height:550px">
+        <div style="font:800 15px 'Inter';color:#43534a;letter-spacing:.08em">TEMPLATE <span class="pill pg" style="font-size:13px;padding:4px 10px;margin-left:8px">Approved</span></div>
+        <div class="abs" id="tc" style="left:0;top:36px;width:560px;height:360px;border-radius:18px;background:#ece5dd;padding:30px">
+          <div class="msg in" style="position:relative;max-width:440px;font-size:21px;line-height:1.4;padding:18px 22px">Hi <span id="var1" style="background:#fff1a8;border-radius:6px;padding:0 6px;font-weight:800">&#123;&#123;1&#125;&#125;</span>, our festive sale is live! Enjoy special offers on every booking this week.
+            <div style="margin-top:14px;border-top:1px solid #e3ebe6;padding-top:12px;text-align:center;color:#1d6fe0;font-weight:700">Explore offers</div></div>
+        </div>
+        <div class="abs" style="left:0;top:420px;font:500 16px 'Inter';color:#43534a;width:560px">Variables are filled from each contact. Only approved templates can be sent.</div>
+      </div>
+      <div class="abs" style="left:640px;top:84px;width:630px;height:550px">
+        <div style="font:800 15px 'Inter';color:#43534a;letter-spacing:.08em">AUDIENCE</div>
+        <div class="abs" id="ch1" style="left:0;top:34px"><span class="pill pg" style="font-size:19px">All customers</span></div>
+        <div class="abs" id="ch2" style="left:178px;top:34px"><span class="pill pb" style="font-size:19px">Goa leads</span></div>
+        <div class="abs" id="ch3" style="left:318px;top:34px"><span class="pill py" style="font-size:19px">Repeat buyers</span></div>
+        <div class="abs card" id="cnt" style="left:0;top:100px;width:630px;height:130px;padding:20px 28px">
+          <div style="font:600 16px 'Inter';color:#43534a">Contacts selected <span style="color:#54645b">· sample data</span></div>
+          <div id="cn" style="font:800 56px/1.1 'PJS';margin-top:4px">0</div>
+        </div>
+        <div class="btn" id="send" style="left:0;top:262px;width:630px;height:66px;border-radius:14px;background:#0a6b43;color:#fff;font-size:22px;position:absolute">Send campaign</div>
+        <div class="abs card" id="st" style="left:0;top:352px;width:630px;height:190px;padding:20px 28px">
+          <div style="font:600 16px 'Inter';color:#43534a">Delivered</div>
+          <div class="abs" style="left:28px;top:44px;width:390px;height:16px;border-radius:8px;background:#e4ece7"><div id="bar1" style="width:100%;height:100%;border-radius:8px;background:var(--em);transform-origin:0 0"></div></div>
+          <div class="abs" id="dv" style="right:28px;top:26px;font:800 30px 'PJS'">0</div>
+          <div style="font:600 16px 'Inter';color:#43534a;margin-top:46px">Read</div>
+          <div class="abs" style="left:28px;top:120px;width:390px;height:16px;border-radius:8px;background:#e4ece7"><div id="bar2" style="width:100%;height:100%;border-radius:8px;background:#3b82f6;transform-origin:0 0"></div></div>
+          <div class="abs" id="rd" style="right:28px;top:102px;font:800 30px 'PJS'">0</div>
+          <div class="abs" style="left:28px;bottom:12px;font:500 13px 'Inter';color:#54645b">Sample data</div>
+        </div>
+      </div>
+    </div>
+    <div id="ticks"></div>
+    <svg id="cur5" class="cur" viewBox="0 0 24 24"><path d="M3 2l17 8-7 2-3 7z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<!-- ============ G6 CRM / booking / calling ============ -->
+<div id="G6" class="scene clip" data-start="{{start:G6}}" data-duration="{{dur:G6}}" data-track-index="{{track:G6}}">
+  <div class="stage">
+    <div class="tri" id="tri"><span id="t1">Leads.</span><span id="t2">Bookings.</span><span id="t3">Calls.</span></div>
+    <div id="shA" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+      <div class="win" id="wA" style="left:380px;top:190px;width:1160px;height:660px;background:#fff">
+        <div class="bar"><span>CRM · Pipeline</span><span class="live">Nova Retail</span></div>
+        <div class="abs" style="left:30px;top:84px;width:1100px;height:560px">
+          <div class="col" style="left:0"><h4>New</h4>
+            <div class="lead" style="margin-top:96px">Neha Singh<s>Enquiry · WhatsApp</s></div></div>
+          <div class="col" style="left:400px"><h4>Quotation Sent</h4>
+            <div class="lead">Pooja Khanna<s>Goa · 4 guests</s></div></div>
+          <div class="col" style="left:800px"><h4>Booking Confirmed</h4>
+            <div class="lead">Sahil Verma<s>Kerala · 2 guests</s></div></div>
+          <div class="lead abs" id="card" style="left:14px;top:52px;width:272px;margin:0;box-shadow:0 14px 34px rgba(13,28,21,.25);border-color:#22c07a;z-index:6">Rahul Gupta<s>Goa trip · WhatsApp</s></div>
+        </div>
+      </div>
+    </div>
+    <div id="shB" class="abs" style="left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 100% 0 0)">
+      <div class="win" id="wB" style="left:560px;top:190px;width:800px;height:660px;background:#fff">
+        <div class="bar"><span>New booking</span><span class="live">Nova Retail</span></div>
+        <div class="fld" style="top:84px"><label>Guest</label><div id="f1"></div></div>
+        <div class="fld" style="top:174px"><label>Package</label><div id="f2"></div></div>
+        <div class="fld" style="top:264px"><label>Travel date</label><div id="f3"></div></div>
+        <div class="fld" style="top:354px"><label>Source</label><div id="f4"></div></div>
+        <div class="abs" id="bk" style="left:36px;top:470px"><span class="pill pg" style="font-size:24px;padding:14px 26px">✓ Booking confirmed</span></div>
+      </div>
+    </div>
+    <div id="shC" class="abs" style="left:0;top:0;width:1920px;height:1080px;clip-path:inset(0 100% 0 0)">
+      <div class="abs" id="call" style="left:640px;top:190px;width:640px;height:660px;border-radius:32px;background:linear-gradient(170deg,#12392a,#0a1d16);box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 10px rgba(255,255,255,.07),0 0 0 11px rgba(255,255,255,.18);color:#fff;text-align:center">
+        <div class="abs" style="left:0;right:0;top:50px;font:600 20px 'Inter';color:#9fd9bd;letter-spacing:.1em">WHATSAPP CALL</div>
+        <div class="abs" id="cav" style="left:240px;top:110px;width:160px;height:160px;border-radius:50%;background:#dfe9e3;color:#0a4d30;font:800 64px/160px 'PJS'">R</div>
+        <div id="cring" class="abs" style="left:230px;top:100px;width:180px;height:180px;border-radius:50%;border:4px solid var(--wa);opacity:0"></div>
+        <div class="abs" style="left:0;right:0;top:300px;font:800 42px 'PJS'">Rahul Gupta</div>
+        <div class="abs" id="cst" style="left:0;right:0;top:360px;font:600 26px 'Inter';color:#9fd9bd">Calling…</div>
+        <div class="abs" id="wave" style="left:200px;top:430px;width:240px;height:70px;display:flex;gap:8px;align-items:center;justify-content:center"></div>
+        <div class="abs" style="left:250px;top:540px;width:140px;height:84px;border-radius:42px;background:#e5484d;display:flex;align-items:center;justify-content:center"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff" style="transform:rotate(135deg)"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.250.2 2.450.6 3.600a1 1 0 0 1-.25 1z"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ G7 analytics + roles + audit ============ -->
+<div id="G7" class="scene clip" data-start="{{start:G7}}" data-duration="{{dur:G7}}" data-track-index="{{track:G7}}">
+  <div class="stage">
+    <div class="hd" id="h7a">See what's <span class="g">working.</span></div>
+    <div class="hd" id="h7b" style="opacity:0">Stay in <span class="y">control.</span></div>
+    <div class="win" id="w7" style="left:310px;top:190px;width:690px;height:670px">
+      <div class="bar"><span>Analytics</span><span class="live">Demo data</span></div>
+      <div class="kpi card" id="k1" style="left:20px;top:72px;width:314px"><small>Messages</small><strong id="kv1">0</strong></div>
+      <div class="kpi card" id="k2" style="left:356px;top:72px;width:314px"><small>Delivery rate</small><strong id="kv2">0</strong></div>
+      <div class="kpi card" id="k3" style="left:20px;top:196px;width:314px"><small>Avg. reply time</small><strong id="kv3">0</strong></div>
+      <div class="kpi card" id="k4" style="left:356px;top:196px;width:314px"><small>New leads</small><strong id="kv4">0</strong></div>
+      <div class="card abs" id="chart" style="left:20px;top:322px;width:650px;height:326px">
+        <svg width="650" height="326" viewBox="0 0 650 326">
+          <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c07a" stop-opacity=".35"/><stop offset="1" stop-color="#22c07a" stop-opacity="0"/></linearGradient></defs>
+          <g stroke="#e8efeb" stroke-width="1.5"><path d="M30 60H620M30 130H620M30 200H620M30 270H620"/></g>
+          <path id="area" d="M30 250 C110 235 150 190 220 200 S340 120 410 130 S520 70 620 50 V270 H30Z" fill="url(#ag)" opacity="0"/>
+          <path id="line" d="M30 250 C110 235 150 190 220 200 S340 120 410 130 S520 70 620 50" fill="none" stroke="#1f9c64" stroke-width="5" stroke-linecap="round"/>
+          <circle id="dot" cx="620" cy="50" r="9" fill="#1f9c64" stroke="#fff" stroke-width="4" opacity="0"/>
+        </svg>
+      </div>
+    </div>
+    <div id="rolesw" class="gc" style="left:1040px;top:190px;width:570px;border-radius:16px"><img src="assets/roles.jpg"></div>
+    <div class="card abs" id="audit" style="left:1040px;top:650px;width:570px;height:210px;padding:18px 22px;background:#fff">
+      <div style="font:800 19px 'Inter';margin-bottom:8px;color:#0d1c15">Audit log</div>
+      <div class="abs" id="au1" style="left:22px;top:54px;font:600 17px 'Inter';color:#26352d">Chat assigned to Priya · 10:42</div>
+      <div class="abs" id="au2" style="left:22px;top:94px;font:600 17px 'Inter';color:#26352d">Role updated: Agent → Team Leader</div>
+      <div class="abs" id="au3" style="left:22px;top:134px;font:600 17px 'Inter';color:#26352d">Template submitted for approval</div>
+      <div class="abs" style="left:22px;bottom:10px;font:500 12px 'Inter';color:#54645b">Demo data</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ G8 company / industries ============ -->
+<div id="G8" class="scene clip" data-start="{{start:G8}}" data-duration="{{dur:G8}}" data-track-index="{{track:G8}}">
+  <div class="stage">
+    <div class="hd" id="h8">Built for <span class="y">your industry.</span></div>
+    <div id="inds"></div>
+    <div class="tile" id="co" style="left:960px;top:190px;width:650px;height:210px;padding:30px 36px">
+      <div style="font:600 20px 'Inter';letter-spacing:.14em;color:#b9cbc1">BUILT BY</div>
+      <div style="font:800 56px/1.1 'PJS';margin-top:10px">CodeCafe <span class="y">Lab</span></div>
+      <div style="font:500 22px 'Inter';color:#b9cbc1;margin-top:8px">The team behind Zyra</div>
+    </div>
+    <div class="tile" id="f26" style="left:960px;top:430px;width:650px;height:230px;padding:26px 36px">
+      <div id="n26" style="font:800 120px/1 'PJS';color:var(--wa)">0</div>
+      <div style="font:700 32px 'PJS';margin-top:6px">features. In every plan.</div>
+    </div>
+    <div class="abs" id="bdg" style="left:310px;width:1300px;top:720px;text-align:center">
+      <span class="pill" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:26px;padding:16px 30px;margin:0 8px" id="bd1">Official Meta Cloud API</span>
+      <span class="pill" style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:26px;padding:16px 30px;margin:0 8px" id="bd2">iOS + Android apps</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ G9 CTA ============ -->
+<div id="G9" class="scene clip" data-start="{{start:G9}}" data-duration="{{dur:G9}}" data-track-index="{{track:G9}}">
+  <div class="stage">
+    <div id="grid"></div>
+    <div class="abs" style="left:0;top:0;width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 50%,rgba(6,18,13,.88) 20%,rgba(6,18,13,.5) 100%)"></div>
+    <img id="logo9" class="abs" src="assets/logo.png" style="left:865px;top:130px;width:190px;height:190px;filter:drop-shadow(0 0 60px rgba(246,184,23,.6))">
+    <div class="hd" id="h9" style="top:340px;font-size:92px;line-height:1.05">Turn every chat<br>into a <span class="g">customer.</span></div>
+    <div class="cta" id="cta"><span id="ctat" style="position:relative;z-index:2">Request a 20-minute demo →</span><div class="shine" id="shine"></div></div>
+    <div class="sub" id="url" style="top:776px;font-size:42px;color:#fff;font-weight:800">zyrawhatsapp.com</div>
+    <div class="sub" id="trust" style="top:842px;font-size:26px;font-weight:500">Built on the official WhatsApp Business Platform.</div>
+  </div>
+</div>
+
+<!-- persistent lockup + captions -->
+<div id="lock" class="layer clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="6">
+  <div class="lockup"><img src="assets/logo.png"><div class="t"><b>Zyra<i></i></b><span>WHATSAPP PLATFORM</span></div></div>
+</div>
+<div id="caps" class="layer clip" data-start="0" data-duration="{{TOTAL}}" data-track-index="7">
+  {{CAPS}}
+</div>
+{{AUDIO}}
+</div>
+
+<script src="assets/motion-kit.js"></script>
+<script>
+const TL=/*__TLN__*/null, G=TL.G, LN=TL.lines;
+const tl=gsap.timeline({paused:true});
+const gs=k=>G[k].s, ge=k=>G[k].e;
+const lt=(i,o=0)=>LN[i].start+o;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const st=k=>$('#'+k+' .stage');
+const typeTo=(el,text,t,d)=>{const o={n:0};tl.to(o,{n:text.length,duration:d,ease:'none',onUpdate:()=>{el.textContent=text.slice(0,Math.round(o.n))}},t)};
+const mkCur=(id,pts,clicks)=>MK.cursor(tl,st(id.replace('cur','G')),$('#'+id),pts,clicks);
+
+// ---- captions
+$$('.cap').forEach(c=>{const a=+c.dataset.t0,b=+c.dataset.t1;
+  tl.fromTo(c,{opacity:0,y:14},{opacity:1,y:0,duration:.18,ease:'power2.out'},a).to(c,{opacity:0,duration:.12},b-.12)});
+
+// ---- background drift + persistent lockup
+tl.to('#o1',{x:160,y:120,duration:TL.total,ease:'sine.inOut'},0).to('#o2',{x:-200,y:-120,duration:TL.total,ease:'sine.inOut'},0).to('#o3',{x:260,y:-80,duration:TL.total,ease:'sine.inOut'},0);
+tl.to('#lock',{opacity:1,duration:.5},gs('G3')+.4).to('#lock',{opacity:0,duration:.3},gs('G9')-.1);
+
+// ---- scene transitions (zoom-through, never a plain crossfade)
+['G3','G4','G5','G6','G7','G8','G9'].forEach(k=>MK.zoomIn(tl,'#'+k,gs(k)+.08,.5));
+['G1','G3','G4','G5','G6','G7','G8'].forEach(k=>MK.zoomOut(tl,'#'+k,ge(k)-.65,.32));
+
+/* ================= G1 ================= */
+{
+  const B=[[640,330,'Is this available?',-4],[1290,320,'Price?',3],[520,540,'Hello??',-3],[1290,520,'Order status?',4],[690,790,'Can I book for Sunday?',2],[1290,790,'Anyone there?',-3],[960,250,'Still waiting…',2]];
+  const host=$('#bubs'),els=[];
+  B.forEach(([x,y,t,r],i)=>{const d=document.createElement('div');d.className='bub';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';host.appendChild(d);d.dataset.dx=960-(x+d.offsetWidth/2);d.dataset.dy=590-(y+30);els.push([d,r,i])});
+  const t1=Math.round(lt(1)/TL.beat)*TL.beat;
+  tl.to('#h1',{opacity:0,y:-30,duration:.35,ease:'power2.in'},t1-.7);
+  tl.fromTo('#wa',{scale:.7},{scale:1,duration:.5,ease:MK.EZ.back},0).fromTo('#bd',{scale:.6},{scale:1,duration:.35,ease:MK.EZ.back},.1);
+  MK.count(tl,$('#bd'),0,999,.6,3.2,v=>v>=998?'999+':Math.round(v));
+  els.forEach(([d,r,i])=>{const t=.5+i*.5;
+    tl.fromTo(d,{opacity:0,scale:.3,rotation:r*3,y:40,transformOrigin:'0% 100%'},{opacity:1,scale:1,rotation:r,y:0,duration:.45,ease:MK.EZ.back},t)
+      .to(d,{x:+d.dataset.dx,y:+d.dataset.dy,scale:.15,opacity:0,rotation:r*8,duration:.55,ease:'power3.in'},t1-.6);});
+  tl.to('#wa',{scale:1.25,duration:.5,ease:'power2.in'},t1-.6).to('#wa',{scale:0,opacity:0,duration:.18},t1-.1).to('#bd',{scale:0,opacity:0,duration:.18},t1-.1);
+  // flash + logo reveal
+  tl.fromTo('#flash',{opacity:0},{opacity:1,duration:.1},t1-.05).to('#flash',{opacity:0,duration:.5,ease:'power2.out'},t1+.05);
+  tl.fromTo('#logo',{opacity:0,scale:.2,rotation:-20},{opacity:1,scale:1,rotation:0,duration:.6,ease:MK.EZ.back},t1)
+    .fromTo('#ring1',{scale:.6,opacity:0},{scale:.8,opacity:.95,duration:.08,ease:'none'},t1).to('#ring1',{scale:3.2,opacity:0,duration:1.0,ease:'power2.out'},t1+.08)
+    .fromTo('#ring2',{scale:.6,opacity:0},{scale:.8,opacity:.9,duration:.08,ease:'none'},t1+.18).to('#ring2',{scale:3.2,opacity:0,duration:1.0,ease:'power2.out'},t1+.26);
+  tl.set('#meet',{opacity:1},t1+.25);MK.kinetic(tl,$('#meet'),t1+.25,{d:.6});
+  tl.fromTo('#meetsub',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:MK.EZ.out},t1+1.5);
+  tl.fromTo('#meetb',{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:MK.EZ.out},t1+3.2);
+  MK.push(tl,'#logo',t1+.6,5,1.08);
+}
+
+/* ================= G3 ================= */
+{
+  const rows=[['Rahul Gupta','Is the Goa package available…','now',1],['Sahil Verma','Thanks, will confirm today','10:48'],['Pooja Khanna','Ok ji','10:41'],['Aryan Mehta','Reminder: team sync at 4','10:32'],['Neha Singh','Product demo discussion','10:18'],['Riya Sharma','Help','10:02']];
+  const host=$('#rows3');
+  rows.forEach((r,i)=>{const d=document.createElement('div');d.className='row';d.style.top=(i*84)+'px';
+    d.innerHTML=`<div class="av">${r[0][0]}</div><div><b>${r[0]}</b><s>${r[1]}</s></div><em>${r[2]}</em>${r[3]?'<div class="unread">1</div>':''}`;host.appendChild(d);d.id='r3_'+i});
+  const L2=lt(2),g=gs('G3');
+  MK.kinetic(tl,$('#h3'),g+.1);
+  MK.float3d(tl,'#w3',g+.05,1,{ry:-14,rx:6,y:80});
+  // other rows slide down to make room for the new message
+  for(let i=1;i<rows.length;i++) tl.fromTo('#r3_'+i,{y:-84},{y:0,duration:.4,ease:MK.EZ.out},L2+.4);
+  tl.fromTo('#r3_0',{opacity:0,x:-60,backgroundColor:'#dff5ea'},{opacity:1,x:0,duration:.45,ease:MK.EZ.back},L2+.4);
+  tl.fromTo('#m1',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},L2+.7);
+  const cur=$('#cur3');
+  mkCur('cur3',[{t:L2+1.5,x:1500,y:560},{t:L2+2.4,x:1216,y:257},{t:L2+3.0,x:1210,y:318}],[{t:L2+2.4},{t:L2+3.0}]);
+  tl.fromTo('#menu',{opacity:0,y:-10},{opacity:1,y:0,duration:.2},L2+2.5).to('#menu',{opacity:0,duration:.15},L2+3.1);
+  tl.set('#asg',{innerHTML:'✓ Priya',backgroundColor:'#0a6b43',color:'#fff'},L2+3.1);
+  tl.fromTo('#toast',{opacity:0,y:16,scale:.8},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},L2+3.15).to('#toast',{opacity:0,y:-10,duration:.3},L2+4.3);
+  MK.pop(tl,'#tg1',L2+3.6);MK.pop(tl,'#tg2',L2+4.0);
+  tl.fromTo('#m2',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},L2+4.4);
+  MK.float3d(tl,'#ph3',L2+4.95,.9,{ry:16,rx:6,y:60,x:100});
+  MK.pop(tl,'#wm',L2+5.6);
+  MK.push(tl,'#w3',L2+1.2,5.5,1.1,{origin:'906px 87px'});
+  // match cut: booking chip leaves for the flow builder
+  tl.to('#tg2',{opacity:0,duration:.05},ge('G3')-.6);
+  tl.fromTo('#mc',{opacity:0},{opacity:1,duration:.05},ge('G3')-.6);
+  tl.to('#mc',{x:80,y:-60,scale:1.4,duration:.55,ease:'power3.in'},ge('G3')-.6);
+}
+
+/* ================= G4 ================= */
+{
+  const L3=lt(3),g=gs('G4');
+  MK.kinetic(tl,$('#h4'),g+.2);
+  tl.fromTo('#s4',{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L3+1.6);
+  MK.float3d(tl,'#w4',g+.05,.9,{ry:-12,rx:6,y:70});
+  // match cut chip lands on trigger node (stage coords of trigger node: win 310,210 + node 30,112+52)
+  tl.fromTo('#mc4',{x:818,y:240,opacity:1,scale:1.4},{x:384,y:340,scale:1.2,duration:.55,ease:'power3.out'},g).to('#mc4',{opacity:0,duration:.2},g+.6);
+  const N=[['#n1',g+.5],['#n2',L3+1.4],['#n3',L3+2.1],['#n4',L3+2.9],['#n5',L3+3.7],['#b1',L3+4.5],['#b2',L3+4.7]];
+  N.forEach(([s,t])=>MK.pop(tl,s,t,{s:.7,y:18}));
+  const E=[['#e1',L3+1.1],['#e2',L3+1.8],['#e3',L3+2.6],['#e4',L3+3.4],['#e5',L3+4.2],['#e6',L3+4.3]];
+  E.forEach(([s,t])=>MK.draw(tl,$(s),t,.5));
+  [['#e1',L3+1.7],['#e2',L3+2.4],['#e3',L3+3.2],['#e4',L3+4.0],['#e5',L3+4.8],['#e6',L3+4.9]].forEach(([s,t])=>MK.pulse(tl,$(s),t,.7));
+  MK.push(tl,'#w4',L3+.6,6.5,1.07,{origin:'50% 40%'});
+  MK.float3d(tl,'#ph4',L3+3.8,.9,{ry:16,rx:6,y:60,x:100});
+  tl.fromTo('#pm1',{opacity:0,y:16,scale:.9},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},L3+4.5)
+    .fromTo('#pm2',{opacity:0,y:16,scale:.9},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},L3+5.6);
+  // publish toggle
+  MK.pop(tl,'#pubc',L3+.9,{s:.9,y:20});
+  tl.to('#tgl',{backgroundColor:'#22c07a',duration:.25},L3+6.2).to('#knob',{x:36,duration:.25,ease:MK.EZ.back},L3+6.2)
+    .set('#pubt',{innerHTML:'Published',color:'#0a6b43'},L3+6.2).fromTo('#pubc',{boxShadow:'0 0 0 0 rgba(34,192,122,0)'},{boxShadow:'0 0 0 10px rgba(34,192,122,.28)',duration:.35,yoyo:true,repeat:1},L3+6.2);
+}
+
+/* ================= G5 ================= */
+{
+  const L4=lt(4),g=gs('G5');
+  MK.kinetic(tl,$('#h5'),g+.1);
+  MK.float3d(tl,'#w5',g+.05,.9,{ry:-10,rx:6,y:80});
+  tl.fromTo('#tc',{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L4+.2)
+    .fromTo('#var1',{backgroundColor:'#fff1a8'},{backgroundColor:'#ffd84d',duration:.3,yoyo:true,repeat:3},L4+.9);
+  MK.pop(tl,'#ch1',L4+1.0);MK.pop(tl,'#ch2',L4+1.2);MK.pop(tl,'#ch3',L4+1.4);
+  MK.pop(tl,'#cnt',L4+1.1,{s:.95,y:20});
+  MK.count(tl,$('#cn'),0,12480,L4+1.5,1.5,v=>Math.round(v).toLocaleString('en-US'));
+  tl.fromTo('#send',{opacity:0,y:20},{opacity:1,y:0,duration:.4,ease:MK.EZ.out},L4+1.8);
+  mkCur('cur5',[{t:L4+2.3,x:1500,y:700},{t:L4+3.1,x:1265,y:569}],[{t:L4+3.1}]);
+  tl.to('#send',{scale:.97,duration:.08},L4+3.1).to('#send',{scale:1,duration:.2,ease:MK.EZ.back},L4+3.18).set('#send',{innerHTML:'Sending…',backgroundColor:'#0d8a57'},L4+3.2).set('#send',{innerHTML:'✓ Sent',backgroundColor:'#0a6b43'},L4+5.2);
+  tl.to('#cur5',{opacity:0,duration:.2},L4+3.5);
+  // ticks fan out
+  const host=$('#ticks');
+  for(let i=0;i<14;i++){const d=document.createElement('div');d.textContent='✓✓';d.style.cssText='position:absolute;left:1265px;top:569px;font:800 28px PJS;color:#4aa3ff;opacity:0';host.appendChild(d);
+    const a=(-80+i*(160/13))*Math.PI/180, r=260+(i%3)*70;
+    tl.fromTo(d,{opacity:0,x:0,y:0,scale:.4},{opacity:1,x:Math.sin(a)*r,y:-Math.cos(a)*r*.7,scale:1,duration:.5,ease:'power2.out'},L4+3.2+i*.04).to(d,{opacity:0,duration:.4},L4+3.9+i*.04);}
+  MK.push(tl,'#w5',L4+1.0,5,1.08,{origin:'955px 379px'});
+  tl.fromTo('#bar1',{scaleX:0},{scaleX:.98,duration:1.6,ease:'power2.out'},L4+3.3).fromTo('#bar2',{scaleX:0},{scaleX:.7,duration:2,ease:'power2.out'},L4+3.6);
+  MK.count(tl,$('#dv'),0,12214,L4+3.3,1.6,v=>Math.round(v).toLocaleString('en-US'));
+  MK.count(tl,$('#rd'),0,8736,L4+3.6,2,v=>Math.round(v).toLocaleString('en-US'));
+}
+
+/* ================= G6 ================= */
+{
+  const L5=lt(5),g=gs('G6'),tB=L5+2.0,tC=L5+3.6;
+  const act=(id,t)=>{tl.to('#'+id,{opacity:1,duration:.25},t);};
+  ['t1','t2','t3'].forEach((id,i)=>{const t=[g+.1,tB,tC][i];tl.fromTo('#'+id,{opacity:.3,y:20},{opacity:1,y:0,duration:.35,ease:MK.EZ.out},t);if(i<2)tl.to('#'+id,{opacity:.3,duration:.25},[tB,tC][i])});
+  MK.float3d(tl,'#wA',g+.05,.9,{ry:-10,rx:6,y:70});
+  // card travels New -> Quotation Sent -> Booking Confirmed
+  tl.fromTo('#card',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.4,ease:MK.EZ.back},g+.5);
+  tl.to('#card',{x:400,y:96,rotation:3,duration:.6,ease:'power2.inOut'},L5+.5).to('#card',{rotation:0,duration:.2},L5+1.1);
+  tl.to('#card',{x:800,y:96,rotation:3,duration:.6,ease:'power2.inOut'},L5+1.3).to('#card',{rotation:0,duration:.2},L5+1.9);
+  // wipe to booking
+  tl.fromTo('#shB',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.5,ease:'power3.inOut'},tB-.1).to('#shA',{opacity:0,duration:.5},tB-.1);
+  MK.float3d(tl,'#wB',tB-.1,.7,{ry:12,rx:5,y:50});
+  [['#f1','Rahul Gupta',tB+.3],['#f2','Goa · 3 nights',tB+.7],['#f3','12 January',tB+1.0],['#f4','WhatsApp inbox',tB+1.3]].forEach(([s,tx,t])=>typeTo($(s),tx,t,.6));
+  MK.pop(tl,'#bk',tB+1.55,{s:.8});
+  // wipe to call
+  tl.fromTo('#shC',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.5,ease:'power3.inOut'},tC-.1).to('#shB',{opacity:0,duration:.5},tC-.1);
+  MK.float3d(tl,'#call',tC-.1,.7,{ry:-12,rx:5,y:50});
+  tl.fromTo('#cring',{scale:.8,opacity:0},{scale:1.5,opacity:.9,duration:.01,ease:'none'},tC+.2).to('#cring',{scale:1.5,opacity:0,duration:.9,ease:'power1.out'},tC+.21);
+  const wv=$('#wave');for(let i=0;i<14;i++){const b=document.createElement('i');b.style.cssText='display:block;width:8px;height:14px;border-radius:4px;background:#25D366';wv.appendChild(b);
+    tl.fromTo(b,{height:14},{height:20+((i*37)%46),duration:.3+(i%3)*.08,yoyo:true,repeat:9,ease:'sine.inOut'},tC+1.2);}
+  tl.set('#cst',{innerHTML:'Connected · <span id="tm">00:00</span>',color:'#25D366'},tC+1.2);
+  const o={v:0};tl.to(o,{v:12,duration:2.4,ease:'none',onUpdate:()=>{const e=document.getElementById('tm');if(e)e.textContent='00:'+String(Math.floor(o.v)).padStart(2,'0')}},tC+1.2);
+}
+
+/* ================= G7 ================= */
+{
+  const L6=lt(6),g=gs('G7');
+  MK.kinetic(tl,$('#h7a'),g+.1,{out:L6+2.7});
+  MK.float3d(tl,'#w7',g+.05,.9,{ry:-10,rx:6,y:70});
+  [['#k1',L6+.2],['#k2',L6+.45],['#k3',L6+.7],['#k4',L6+.95]].forEach(([s,t])=>MK.pop(tl,s,t,{s:.85,y:20}));
+  MK.count(tl,$('#kv1'),0,48200,L6+.4,1.4,v=>(v/1000).toFixed(1)+'K');
+  MK.count(tl,$('#kv2'),0,97.9,L6+.65,1.4,v=>v.toFixed(1)+'%');
+  MK.count(tl,$('#kv3'),0,2.1,L6+.9,1.4,v=>v.toFixed(1)+' min');
+  MK.count(tl,$('#kv4'),0,1284,L6+1.15,1.4,v=>Math.round(v).toLocaleString('en-US'));
+  MK.pop(tl,'#chart',L6+1.2,{s:.95,y:20});
+  MK.draw(tl,$('#line'),L6+1.6,1.4);
+  tl.to('#area',{opacity:1,duration:.7},L6+2.6).fromTo('#dot',{opacity:0,scale:0,transformOrigin:'50% 50%'},{opacity:1,scale:1,duration:.3,ease:MK.EZ.back},L6+2.9);
+  // second half: control
+  tl.fromTo('#h7b',{opacity:0,y:30},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L6+3.0);
+  MK.push(tl,'#w7',L6+.8,4.5,1.06);
+  MK.float3d(tl,'#rolesw',L6+3.0,.9,{ry:-18,rx:6,y:70,x:100});
+  MK.float3d(tl,'#audit',L6+3.4,.8,{ry:-14,rx:4,y:60,x:80});
+  ['#au1','#au2','#au3'].forEach((s,i)=>tl.fromTo(s,{opacity:0,x:30},{opacity:1,x:0,duration:.4,ease:MK.EZ.out},L6+3.8+i*.3));
+}
+
+/* ================= G8 ================= */
+{
+  const L7=lt(7),g=gs('G8');
+  MK.kinetic(tl,$('#h8'),g+.1);
+  const I=[['Travel','M2 12l20-8-7 18-3-7z'],['E-commerce','M3 4h3l2.5 11h10L21 7H7 M9 20h.01M18 20h.01'],['Healthcare','M12 4v16M4 12h16'],['Education','M12 3L1 9l11 6 9-4.9V17h2V9z'],['Real estate','M3 11l9-8 9 8v10h-6v-6H9v6H3z']];
+  const host=$('#inds');
+  I.forEach(([n,p],i)=>{const d=document.createElement('div');d.className='ind';d.style.top=(190+i*100)+'px';d.id='in'+i;d.innerHTML=`<svg viewBox="0 0 24 24"><path d="${p}"/></svg><span>${n}</span>`;host.appendChild(d);
+    tl.fromTo(d,{opacity:0,x:-80,scale:.92},{opacity:1,x:0,scale:1,duration:.5,ease:MK.EZ.back},L7+.5+i*.85);});
+  tl.fromTo('#co',{opacity:0,x:80,scale:.94},{opacity:1,x:0,scale:1,duration:.6,ease:MK.EZ.back},L7+4.4);
+  tl.fromTo('#f26',{opacity:0,x:80,scale:.94},{opacity:1,x:0,scale:1,duration:.6,ease:MK.EZ.back},L7+5.6);
+  MK.count(tl,$('#n26'),0,26,L7+5.8,1.1);
+  MK.pop(tl,'#bd1',L7+6.9);MK.pop(tl,'#bd2',L7+7.3);
+}
+
+/* ================= G9 ================= */
+{
+  const L8=lt(8),g=gs('G9');
+  const S=['home','leads','features','dash','roles','integ'],host=$('#grid');
+  S.forEach((n,i)=>{const d=document.createElement('div');d.className='gc';d.id='gc'+i;d.innerHTML=`<img src="assets/${n}.jpg">`;
+    const col=i%3,row=Math.floor(i/3);d.style.left=(90+col*600)+'px';d.style.top=(80+row*500)+'px';host.appendChild(d);
+    tl.fromTo(d,{transformPerspective:1500,rotationY:-22,rotationX:12,rotationZ:3,scale:1.9,opacity:0,y:140},{transformPerspective:1500,rotationY:-18,rotationX:10,rotationZ:3,scale:1,opacity:1,y:0,duration:1.3,ease:'expo.out'},g+i*.08)
+      .to(d,{y:-30,x:20,duration:ge('G9')-g,ease:'sine.inOut'},g+1.3);});
+  tl.fromTo('#logo9',{opacity:0,scale:.3,rotation:-15},{opacity:1,scale:1,rotation:0,duration:.7,ease:MK.EZ.back},g+.2);
+  MK.kinetic(tl,$('#h9'),L8+.9,{d:.6});
+  tl.fromTo('#cta',{opacity:0,y:40,scale:.9},{opacity:1,y:0,scale:1,duration:.55,ease:MK.EZ.back},L8+3.0);
+  MK.shimmer(tl,'#shine',L8+3.7,.9,3);
+  tl.to('#cta',{scale:1.04,duration:.5,yoyo:true,repeat:3,ease:'sine.inOut'},L8+3.6);
+  tl.fromTo('#url',{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L8+3.6).fromTo('#trust',{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:MK.EZ.out},L8+4.0);
+}
+
+window.__timelines=window.__timelines||{};window.__timelines["main"]=tl;
+tl.seek(0);
+</script>
+</body>
+</html>

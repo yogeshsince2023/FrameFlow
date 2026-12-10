@@ -1,0 +1,21 @@
+# local toolchain (rebuilt by setup)
+tools/
+node_modules/
+# user projects: brand assets, captures, renders and exports are private to each user
+projects/*
+!projects/README.md
+.browser-profile/
+# secrets: keys come from environment variables only
+.env
+.env.*
+*.key
+# render junk
+render*/
+*.tmp
+.hyperframes/
+templates/intro/.hyperframes/
+# third-party skills this repo does not own; install them from their own repos
+.claude/skills/hyperframes/
+.claude/skills/hyperframes-cli/
+.claude/skills/hyperframes-registry/
+.claude/skills/media-use/

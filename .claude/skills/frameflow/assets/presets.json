@@ -1,0 +1,15 @@
+{
+  "_note": "Platform name -> aspect ratio. Any other ratio works too: --ratio 4:5, 3:4, 21:9, or an exact size like 1080x1350. Check each platform's current length and size rules before publishing.",
+  "youtube":          { "ratio": "16:9", "label": "YouTube, website, LinkedIn/Facebook landscape" },
+  "shorts":           { "ratio": "9:16", "label": "YouTube Shorts" },
+  "reels":            { "ratio": "9:16", "label": "Instagram Reels (keep captions out of the bottom 20%)" },
+  "tiktok":           { "ratio": "9:16", "label": "TikTok (keep captions out of the bottom 20% and the right edge)" },
+  "story":            { "ratio": "9:16", "label": "Instagram / Facebook / WhatsApp Stories and Status" },
+  "instagram-feed":   { "ratio": "4:5",  "label": "Instagram feed (tall, takes the most screen)" },
+  "instagram-square": { "ratio": "1:1",  "label": "Instagram feed square, LinkedIn, Facebook feed" },
+  "facebook-feed":    { "ratio": "4:5",  "label": "Facebook feed (4:5 or 1:1 both fine)" },
+  "linkedin":         { "ratio": "1:1",  "label": "LinkedIn feed (1:1 or 16:9 both fine)" },
+  "x":                { "ratio": "16:9", "label": "X / Twitter" },
+  "ads-landscape":    { "ratio": "16:9", "label": "Landscape video ads" },
+  "cinema":           { "ratio": "21:9", "label": "Ultrawide banner / event screen" }
+}

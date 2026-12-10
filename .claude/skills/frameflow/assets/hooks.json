@@ -1,0 +1,68 @@
+[
+  {
+    "id": "chaos-to-logo-collapse",
+    "category": "pain-to-reveal",
+    "bestFor": ["saas", "automation", "support", "crm", "launch"],
+    "durationSec": 4.0,
+    "visual": "5-6 notification/message bubbles pop in fast on beat (0.5s apart) while an unread counter races to 999+; then all bubbles suck inward into the product logo with a radial flash.",
+    "motion": "MK.pop + MK.count -> inward collapse + radial flash + MK.zoomIn",
+    "sfx": ["pop", "suck", "hit", "chime"],
+    "voiceTemplate": "Your customers are on <channel>. Can your team keep up? Meet <Product>.",
+    "onScreenMaxWords": 5
+  },
+  {
+    "id": "counter-shock-opener",
+    "category": "number-proof",
+    "bestFor": ["analytics", "fintech", "ecommerce", "growth", "b2b"],
+    "durationSec": 3.0,
+    "visual": "Huge kinetic stat counter slams in at 0.1s on a dark gradient canvas, ticks rapidly to the verified metric, then the card flips/zooms into the live UI screen proving it.",
+    "motion": "MK.kinetic + MK.count + 3D flip/zoom-through",
+    "sfx": ["hit", "counter", "whoosh"],
+    "voiceTemplate": "<Verified stat or time saved> — without <main friction>.",
+    "onScreenMaxWords": 4
+  },
+  {
+    "id": "cursor-instant-action",
+    "category": "demo-first",
+    "bestFor": ["devtools", "ai", "workflow", "productivity", "app"],
+    "durationSec": 3.5,
+    "visual": "Real product UI tilted in 3D from frame 0; a large crisp cursor enters from off-screen, clicks the hero button with a ripple, and triggers the live result on the exact click frame.",
+    "motion": "MK.float3d + MK.cursor + MK.ripple + MK.push",
+    "sfx": ["click", "success", "pop"],
+    "voiceTemplate": "Watch how <Product> turns <painful input> into <result> in one click.",
+    "onScreenMaxWords": 5
+  },
+  {
+    "id": "split-before-after-wipe",
+    "category": "contrast",
+    "bestFor": ["redesign", "migration", "speed", "ai", "video"],
+    "durationSec": 3.0,
+    "visual": "Cluttered manual workflow (spreadsheets/tabs/missed chats) gets sliced away by a fast diagonal clip-path wipe revealing the clean unified product screen.",
+    "motion": "clip-path wipe + MK.kinetic + MK.push",
+    "sfx": ["tick", "whoosh", "chime"],
+    "voiceTemplate": "Stop juggling <old messy way>. Switch to <one clean system>.",
+    "onScreenMaxWords": 5
+  },
+  {
+    "id": "continuous-camera-flythrough",
+    "category": "onetake",
+    "bestFor": ["brand", "launch", "mobile", "3d", "flagship"],
+    "durationSec": 4.0,
+    "visual": "Zero hard cuts: camera pans smoothly from bold kinetic headline across floating UI cards into a zoomed-in feature detail, keeping motion continuous across beats.",
+    "motion": "continuous stage translate/scale + parallax cards",
+    "sfx": ["riser", "hit", "tick"],
+    "voiceTemplate": "One platform for <core jobs>. Built for teams that move fast.",
+    "onScreenMaxWords": 6
+  },
+  {
+    "id": "question-pattern-interrupt",
+    "category": "social-short",
+    "bestFor": ["reels", "shorts", "tiktok", "hinglish", "talking-head"],
+    "durationSec": 2.5,
+    "visual": "Frame 0 opens mid-motion with bold high-contrast headline in the 9:16 safe band + bouncing icon/badge + crisp pop SFX; no greeting or logo intro.",
+    "motion": "blur-to-sharp word slam + spring icon pop",
+    "sfx": ["pop", "ping"],
+    "voiceTemplate": "Still doing <manual task> by hand? Look at this.",
+    "onScreenMaxWords": 5
+  }
+]
