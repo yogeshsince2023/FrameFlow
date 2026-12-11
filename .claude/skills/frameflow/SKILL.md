@@ -62,7 +62,7 @@ Use `scripts/fetch_assets.mjs` to automatically pull:
 
 ### Step 4 · Script
 
-Write the script yourself from the facts, hitting the goal, in the requested language(s). A 9:16 and a 16:9 cut can share one script but not always one shot list. Show word count against the length budget.
+Write the script yourself from the facts, hitting the goal, in the requested language(s). If the user supplied a script, still run the polish pass in `references/script-and-language.md` (Opus 5.5 agent, real-world or funny hook, facts untouched) and list the changes. A 9:16 and a 16:9 cut can share one script but not always one shot list. Show word count against the length budget.
 
 ### Step 5 · Storyboard
 
@@ -123,6 +123,7 @@ Full rules in `references/storyboard-and-style.md`. The ones that matter most:
 | `assets/motion-kit.js` | Motion helpers: kinetic text, counters, drawn lines, cursor, 3D float, push-in |
 | `assets/promo-example/` | A finished 60 s promo to copy from (template, groups, sfx) |
 | `scripts/qc_video.mjs` | Technical check of a finished file |
+| `scripts/motion_score.mjs` | Motion per second of a finished video (`--min 1.2`, `--csv`). Aim for an average above 2.5 and no near-static seconds; static stretches mean "boring" |
 | `references/self-healing.md` | Automatic setup, CUDA/NVENC, OOM, check, and QC recovery playbooks |
 | `references/hooks-and-graphics.md` | Guide for auto-fetching hooks, icons, stock media, and registry blocks |
 | `assets/fonts/` | Open fonts incl. Noto Sans Devanagari for Hindi on screen |

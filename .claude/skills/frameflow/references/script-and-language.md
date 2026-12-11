@@ -36,6 +36,16 @@ A company-intro film swaps Problem and Product for Who we are and What we have b
 
 Never: "Hi, today I will show you", a logo animation, a long greeting, an unverifiable superlative ("number one", "best") or a claim the facts do not back.
 
+## Polish pass (always, even when the user brings a finished script)
+
+The user's script is a source. Before storyboarding, rewrite it with the strongest model available:
+- If the Agent tool exists, spawn one agent with `model: "opus"` (Opus 5.5) and give it: the user's script, `brand/facts.md`, the goal, platform, language, length budget and the rules in this file. Ask for 3 hook options and the polished script with a fact tag per line. Do the polish yourself only when no agent can be spawned, and say so.
+- **Hook = a real-world or odd moment, not a slogan.** Good: a scene viewers know ("you scanned a QR at the chai stall and your money vanished"), a surprising true detail, a small funny exaggeration of a real pain, a question whose answer is the video. Pick the hook that a stranger would not scroll past in 2 seconds, and show it on screen in the first 1.5 s.
+- **Funny and strange is allowed, false is not.** Humour comes from the situation, never from an invented number, customer, quote, or a claim the facts do not back. Every real-world reference must be something you can name a source for or that is plainly everyday life. No jokes at a person's, religion's or community's expense.
+- **Retention:** a small question or promise every 10 to 15 s ("par asli kahani aage hai"), one surprise or payoff in the middle, the answer to the hook near the end. Cut any line with nothing to show.
+- Keep the user's exact lines and facts; mark what changed and why in `script.md` (a short "Changes" list). The user reads it at the storyboard gate.
+- Run the polished script through the language rules below (Hinglish `tts` in Devanagari, brand names exact) and read each line aloud in your head.
+
 ## Lines
 
 - Short sentences. One idea per line. Spoken, not written.

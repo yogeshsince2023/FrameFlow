@@ -1,0 +1,72 @@
+[
+ {
+  "id": "s1",
+  "text": "Dukaan par QR scan kiya, PIN dala, aur paisa gaya.",
+  "tts": "दुकान पर क्यू-आर स्कैन किया, पिन डाला, और पैसा गया।"
+ },
+ {
+  "id": "s2",
+  "text": "Par ye paisa gaya kaise?",
+  "tts": "पर ये पैसा गया कैसे?"
+ },
+ {
+  "id": "s3",
+  "text": "Step 1: QR scan hote hi, app dukaandaar ki payment details padh leta hai.",
+  "tts": "स्टेप एक। क्यू-आर स्कैन होते ही, ऐप दुकानदार की पेमेंट डिटेल्स पढ़ लेता है।"
+ },
+ {
+  "id": "s4",
+  "text": "Step 2: Aap amount daalte ho, aur apna secret UPI PIN.",
+  "tts": "स्टेप दो। आप अमाउंट डालते हो, और अपना सीक्रेट यू-पी-आई पिन।"
+ },
+ {
+  "id": "s5",
+  "text": "Step 3: App aapke bank ko request bhejta hai.",
+  "tts": "स्टेप तीन। ऐप आपके बैंक को रिक्वेस्ट भेजता है।"
+ },
+ {
+  "id": "s6",
+  "text": "Bank wo request NPCI tak pahunchata hai.",
+  "tts": "बैंक वो रिक्वेस्ट एन-पी-सी-आई तक पहुँचाता है।"
+ },
+ {
+  "id": "s7",
+  "text": "NPCI ek bridge hai, jo sabhi banks ko aapas mein jodta hai.",
+  "tts": "एन-पी-सी-आई एक ब्रिज है, जो सभी बैंक्स को आपस में जोड़ता है।"
+ },
+ {
+  "id": "s8",
+  "text": "Step 4: NPCI dukaandaar ke bank se poochta hai, account sahi hai?",
+  "tts": "स्टेप चार। एन-पी-सी-आई दुकानदार के बैंक से पूछता है, अकाउंट सही है?"
+ },
+ {
+  "id": "s9",
+  "text": "Haan! To paisa aapke account se uske account mein chala jaata hai.",
+  "tts": "हाँ! तो पैसा आपके अकाउंट से उसके अकाउंट में चला जाता है।"
+ },
+ {
+  "id": "s10",
+  "text": "Phir dono ko SMS aur notification mil jaata hai.",
+  "tts": "फिर दोनों को एस-एम-एस और नोटिफ़िकेशन मिल जाता है।"
+ },
+ {
+  "id": "s11",
+  "text": "Ye sab, bas kuch seconds mein.",
+  "tts": "ये सब, बस कुछ सेकंड्स में।"
+ },
+ {
+  "id": "s12",
+  "text": "Dhyan rakhna: paisa lene ke liye PIN kabhi nahi daalna.",
+  "tts": "ध्यान रखना: पैसा लेने के लिए पिन कभी नहीं डालना।"
+ },
+ {
+  "id": "s13",
+  "text": "PIN sirf paisa bhejne ke liye hota hai.",
+  "tts": "पिन सिर्फ़ पैसा भेजने के लिए होता है।"
+ },
+ {
+  "id": "s14",
+  "text": "Ye tha UPI: aapka phone, banks, aur NPCI, ek saath.",
+  "tts": "ये था यू-पी-आई: आपका फ़ोन, बैंक्स, और एन-पी-सी-आई, एक साथ।"
+ }
+]
