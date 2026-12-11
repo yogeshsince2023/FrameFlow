@@ -53,3 +53,12 @@ node .claude/skills/frameflow/scripts/fetch_assets.mjs blocks --query "bar chart
 # Then inside render/ or build/:
 npx hyperframes add <block-name> --json
 ```
+
+**Tested (448 items in the catalog, `blocks --query` works offline):**
+- `hyperframes add <name> --dir <videoDir>/build --no-clipboard` writes `build/compositions/components/<name>.html`; `build_video.mjs` copies `build/compositions` into every `render/<ratio>/`.
+- Two kinds: a *component* is a demo card or a sub-composition (`<template>`), a *block* is a finished 5-24 s scene. Mount either with a host clip in the template: `<div data-composition-src="compositions/components/<name>.html" data-start="{{start:G2}}" data-duration="4" data-track-index="30"></div>`. Opening the file on its own renders blank; it must be mounted.
+- Useful finds: `device-frame-stage` (phone/tablet frame with an empty screen slot for your UI, authored at 390x844), `multi-device-splay`, `confetti`, `count-up`, `caption-pill-karaoke`, `transitions-*` (scale, push, radial, grid, distortion), `starfield`, `data-chart`, `bar-chart-race`.
+- Limits: the files load GSAP and Google Fonts from a CDN, so render needs internet unless you copy them into `build/assets`; many components are 760x428 demo cards that need resizing; `device-frame-stage` is plainer than our hand-built phone. Use blocks for charts, transitions and particles; keep our phone and camera for hero shots.
+- Safety: they are third-party HTML/JS. Read the file (grep for `fetch(`, `eval(`, external `src`) before using it; the four tried had only the CDN GSAP/fonts.
+- Not yet tried: a block inside a full FrameFlow build (only `device-frame-stage` mounted in a test project).
+

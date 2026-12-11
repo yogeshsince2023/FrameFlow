@@ -103,6 +103,7 @@ for (const { label: ratio, W, H } of ratios) {
   cp(path.join(root, 'build/assets'), path.join(out, 'assets'));
   cp(path.join(skill, 'assets/motion-kit.js'), path.join(out, 'assets/motion-kit.js'));
   cp(path.join(skill, 'assets/hf-project'), out);
+  cp(path.join(root, 'build/compositions'), path.join(out, 'compositions')); // registry blocks from `hyperframes add --dir build`
   cp(path.join(root, vdir, 'voice.wav'), path.join(out, 'assets/voice.wav'));
   cp(path.join(root, 'audio/music.wav'), path.join(out, 'assets/music.wav'));
 
