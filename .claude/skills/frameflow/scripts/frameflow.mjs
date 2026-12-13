@@ -4,6 +4,10 @@ import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createHash } from "node:crypto";
 import { runtime, home } from "./runtime.mjs";
+import { catalog, remember, prepare } from "./library.mjs";
+import { shorts, fromTranscript } from "./shorts.mjs";
+import { generate } from "./generate.mjs";
+import { review } from "./review.mjs";
 import { painter, styles } from "./scene.mjs";
 
 const [cmd, dir = "frameflow-video", ...args] = process.argv.slice(2);
@@ -30,6 +34,16 @@ async function main() {
     ![
       "create",
       "preview",
+      "review",
+      "edit",
+      "brand",
+      "market",
+      "templates",
+      "template",
+      "import",
+      "shorts",
+      "transcript",
+      "generate",
       "render",
       "check",
       "setup",
@@ -38,10 +52,12 @@ async function main() {
     ].includes(cmd)
   ) {
     console.log(
-      "frameflow setup | doctor | create DIR [brief.json] | preview DIR | render DIR | check DIR | pro [script.mjs ...]",
+      "frameflow market [owner/repo] [name] | templates | template DIR NAME | import NAME JSON | review DIR | edit DIR | brand DIR NAME | shorts DIR [seconds] [count] | transcript DIR VIDEO JSON | generate DIR ID --approve-cost | setup | doctor | create DIR [brief.json] | preview DIR | render DIR | check DIR | pro [script.mjs ...]",
     );
     return;
   }
+  if (["market", "templates", "template", "import"].includes(cmd))
+    return catalog(cmd, dir, args);
   const { ffmpeg, ffprobe, canvas } = runtime(cmd !== "doctor");
   const ff = (...a) => run(ffmpeg, ["-v", "error", "-y", ...a]);
   if (cmd === "setup" || cmd === "doctor")
@@ -90,8 +106,103 @@ async function main() {
       { flag: "wx" },
     );
   }
+  if (cmd === "transcript") {
+    if (!args[0]) throw Error("Supply a video file");
+    if (!args[1]) {
+      fs.mkdirSync(dir, { recursive: true });
+      const temp = fs.mkdtempSync(path.join(dir, "transcription-"));
+      run(
+        process.execPath,
+        [process.argv[1], "pro", "preflight.mjs", "--fix", "--with-whisper"],
+        { stdio: "inherit" },
+      );
+      const bin = path.join(
+        home,
+        "tools",
+        "venv",
+        process.platform === "win32" ? "Scripts" : "bin",
+      );
+      process.env.PATH = [bin, path.dirname(ffmpeg), process.env.PATH].join(
+        path.delimiter,
+      );
+      run(
+        "whisper",
+        [
+          path.resolve(args[0]),
+          "--model",
+          "base",
+          "--output_format",
+          "json",
+          "--output_dir",
+          temp,
+          "--word_timestamps",
+          "True",
+        ],
+        { stdio: "inherit" },
+      );
+      args.push(path.join(temp, path.parse(args[0]).name + ".json"));
+    }
+    return fromTranscript(dir, args, ff);
+  }
   process.chdir(dir);
-  const project = read("project.json");
+  let project = read(
+    cmd === "preview" && args.includes("--candidate")
+      ? "review/candidate.json"
+      : "project.json",
+  );
+  if (cmd === "brand") return remember(project, args[0]);
+  if (cmd === "generate") {
+    const result = await generate(project, args[0], args[1]);
+    write("project.json", result);
+    return;
+  }
+  if (cmd === "shorts")
+    return shorts(project, args, ff, (folder) =>
+      run(process.execPath, [process.argv[1], "render", folder], {
+        stdio: "inherit",
+      }),
+    );
+  if (["create", "render", "review", "edit"].includes(cmd)) {
+    fs.mkdirSync("review", { recursive: true });
+    fs.mkdirSync("history", { recursive: true });
+    write("history/" + hash(JSON.stringify(project)) + ".json", project);
+    const selected = review(
+      prepare(project),
+      { canvas, ffmpeg },
+      (candidate) => {
+        write("review/candidate.json", candidate);
+        run(
+          process.execPath,
+          [process.argv[1], "preview", ".", "--candidate"],
+          { stdio: "inherit" },
+        );
+      },
+    );
+    if (JSON.stringify(selected) !== JSON.stringify(project)) {
+      write("review/accepted.json", selected);
+      fs.renameSync("review/accepted.json", "project.json");
+    }
+    project = selected;
+    const report = read("review/report.json");
+    const rows = report.passes[report.selectedPass - 1].rows;
+    const data = JSON.stringify({
+      project,
+      notes: report.unresolved,
+      styles: Object.keys(styles),
+      starts: Object.fromEntries(rows.map((r) => [r.id, r.start])),
+    }).replaceAll("<", "\\u003c");
+    write(
+      "editor.html",
+      fs
+        .readFileSync(
+          path.join(import.meta.dirname, "../assets/editor.html"),
+          "utf8",
+        )
+        .replace("__FRAMEFLOW_DATA__", () => data),
+    );
+    if (cmd === "review" || cmd === "edit")
+      return console.log(path.resolve("editor.html"));
+  }
   const {
     scenes,
     brand = "",
@@ -141,6 +252,15 @@ async function main() {
         !s.values.every((v) => Number.isFinite(v) && v >= 0))
     )
       throw Error("Invalid series in " + s.id);
+    if (
+      s.focus != null &&
+      (!Array.isArray(s.focus) ||
+        s.focus.length !== 2 ||
+        s.focus.some((n) => !Number.isFinite(n) || n < 0 || n > 1))
+    )
+      throw Error("Focus needs two fractions between 0 and 1");
+    if (s.offset != null && (!Number.isFinite(s.offset) || s.offset < 0))
+      throw Error("Invalid clip offset");
     ids.add(s.id);
     const frames = Math.round((elapsed += s.seconds) * fps) - count,
       start = count / fps;
@@ -188,7 +308,7 @@ async function main() {
   const revision = hash(JSON.stringify(project));
   write("history/" + revision + ".json", project);
   // Use the actual soundtrack envelope when supplied. Default music follows the beat grid.
-  const soundtrack = project.music || project.voice;
+  const soundtrack = project.voice || project.music;
   const pcm =
     soundtrack &&
     run(
@@ -239,6 +359,11 @@ async function main() {
         bpm,
         project.colors,
         hash(fs.readFileSync(new URL("./scene.mjs", import.meta.url))),
+        s.visual === "pip" && [
+          start,
+          !!project.voice,
+          hash(fs.readFileSync(new URL("./character.mjs", import.meta.url))),
+        ],
         s.image && hash(fs.readFileSync(s.image)),
         s.clip && hash(fs.readFileSync(s.clip)),
       ]),
@@ -271,6 +396,8 @@ async function main() {
         "-1",
         "-i",
         path.resolve(s.clip),
+        "-ss",
+        String(s.offset ?? 0),
         "-vf",
         "fps=" +
           fps +
@@ -282,6 +409,10 @@ async function main() {
           w +
           ":" +
           h +
+          ":(iw-ow)*" +
+          (s.focus?.[0] ?? 0.5) +
+          ":(ih-oh)*" +
+          (s.focus?.[1] ?? 0.5) +
           ",setsar=1",
         ...encode,
       );
@@ -290,7 +421,7 @@ async function main() {
         canvas,
         w,
         h,
-        { ...s, colors: s.colors ?? project.colors },
+        { ...s, speaking: !!project.voice, colors: s.colors ?? project.colors },
         s.label ?? brand,
         s.image && fs.readFileSync(s.image),
       );

@@ -1,0 +1,11 @@
+{
+ "brand":"Field notes",
+ "ratio":"16:9",
+ "style":"documentary",
+ "scenes":[
+ {"id":"why","seconds":3,"text":"Why is the sky blue?","visual":"pip","pose":"think"},
+ {"id":"light","seconds":3,"text":"Sunlight carries many colors.","visual":"wave"},
+ {"id":"scatter","seconds":4,"text":"Air scatters blue more than red.","visual":"stack"},
+ {"id":"answer","seconds":3,"text":"Blue reaches us from all directions.","visual":"pip","pose":"wave"}
+ ]
+}

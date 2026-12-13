@@ -1,4 +1,4 @@
-# FrameFlow
+# FrameFlow Max
 
 Turn a rough script, website, recording or idea into an editable MP4 with your AI coding assistant.
 
@@ -7,7 +7,7 @@ Turn a rough script, website, recording or idea into an editable MP4 with your A
 From your project folder, run this command with Node.js and npm available.
 
 ```sh
-npx skills add yogeshsince2023/FrameFlow
+npx skills add "https://github.com/yogeshsince2023/FrameFlow.git#version-max"
 ```
 
 Choose your assistant and installation scope when prompted. For a user-wide install across projects, add `-g`. If FrameFlow does not appear immediately, start a new assistant session.
@@ -24,12 +24,36 @@ FrameFlow works with terminal-enabled assistants such as Claude Code, Codex, Cur
 Ask Codex to run:
 
 ```text
-$skill-installer install https://github.com/yogeshsince2023/FrameFlow/tree/main/.claude/skills/frameflow
+$skill-installer install https://github.com/yogeshsince2023/FrameFlow/tree/version-max/.claude/skills/frameflow
 ```
 
 For other assistants, copy the complete [frameflow folder](.claude/skills/frameflow) into the assistant's skills directory. If it lacks automatic skill discovery, point it at the included SKILL.md. It needs terminal access to render files.
 
 </details>
+
+## What Max adds
+
+[Watch Pip explain why stars twinkle](examples/pip.mp4) · [Read the production guide](.claude/skills/frameflow/references/max.md)
+
+![Four frames from the animated presenter example](examples/pip.jpg)
+
+Ask your assistant to try this.
+
+> Use FrameFlow’s Pip template to make a vertical science short. Check the opening, show me the review results, and include the editor with the finished video.
+
+Every local create and render now runs an automatic review. It decodes preview frames, checks motion, contrast, reading pace and repeated copy, and tests up to three versions. It preserves the original, changes only eligible scenes and rolls back candidates that fail to improve the report. The assistant handles factual and creative judgment. Open review/report.json to see unresolved issues.
+
+| Ask for | What happens |
+|---|---|
+| “Give Pip a coral shell and have it point to the answer.” | A reusable animated presenter with gestures, blinking and an audio-responsive mouth. |
+| “Remember this brand for our next launch.” | A named local profile stores colors, style preset, tone and character settings. |
+| “Use my licensed B-roll.” | Keyword matching selects local assets with license metadata. You can adjust framing with a focus point. |
+| “Let me edit the cut.” | Open editor.html locally to seek, change copy, reorder, undo and save a project. Render again for updated playback. |
+| “Find a community template.” | Browse and import data-only examples from GitHub repositories. No marketplace account is needed. |
+| “Make three Shorts from this interview.” | Import Whisper or WhisperX segments, rank non-overlapping excerpts, trim the audio and render vertical MP4s. |
+| “Generate an image or video for this shot.” | Use a connected tool or opt into the fal.ai adapter with FAL_KEY and explicit cost approval. |
+
+The review, Pip, editor, local template library and scene-based Shorts work without service keys. Automatic speech transcription adds a large optional model download. The [integration notes](INTEGRATIONS.md) distinguish native features from third-party inspiration.
 
 ## See the output
 
@@ -55,7 +79,7 @@ Start with [the editable project format](.claude/skills/frameflow/references/pro
 |---|---|
 | Motion graphics, animated charts, images, footage, music, subtitles, thumbnails, scene revisions | Included renderer. No paid account. |
 | Web capture, PDF extraction, HyperFrames, Edge voice | Optional production setup. Screen capture uses a browser. Edge voice sends text online. |
-| Generated images or video | A connected generation tool in your assistant. Availability and charges depend on that tool. |
+| Generated images or video | Optional host tool or fal.ai with FAL_KEY. Charges depend on the provider. |
 | Premium voice or stock video | Optional SARVAM_API_KEY, ELEVENLABS_API_KEY or PEXELS_API_KEY in the environment. Approve paid voice use first. |
 | 3D device scenes and local transcription | Optional Blender installation or a separate Whisper download. |
 

@@ -1,0 +1,11 @@
+{
+ "brand":"Pip • Pocket science",
+ "style":"tech",
+ "ratio":"9:16",
+ "scenes":[
+  {"id":"ask","text":"Hello everyone, today we will learn why stars twinkle.","alternatives":["Why do stars twinkle?"],"seconds":2.5,"visual":"pip","pose":"think"},
+  {"id":"air","text":"Their light crosses moving air.","seconds":3,"style":"glass","visual":"wave"},
+  {"id":"bend","text":"Each layer bends it a little.","seconds":3,"visual":"stack","style":"minimal"},
+  {"id":"payoff","text":"We see the flicker.","seconds":2.5,"visual":"pip","pose":"point"}
+ ]
+}

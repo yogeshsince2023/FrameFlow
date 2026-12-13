@@ -1,5 +1,6 @@
 // Each frame depends only on local time and the declared scene inputs.
 import { fileURLToPath } from "node:url";
+import { drawPip } from "./character.mjs";
 export const styles = {
   cinematic: ["#101522", "#fff3db", "#ef8254"],
   minimal: ["#f6f5ef", "#182521", "#008665"],
@@ -28,7 +29,7 @@ export async function painter(canvas, w, h, scene, brand, image) {
     u = Math.min(w, h);
   const [bg, ink, accent] = scene.colors || styles[scene.style];
   const photo = image && (await loadImage(image));
-  const tall = h > w,
+  const tall = h >= w,
     x = w * 0.085,
     max = w * (tall ? 0.81 : 0.52);
   const face = ["luxury", "editorial", "cinematic"].includes(scene.style)
@@ -65,7 +66,9 @@ export async function painter(canvas, w, h, scene, brand, image) {
     const r = u * (0.27 + 0.025 * beat);
     g.save();
     g.translate(cx, cy);
-    if (scene.values) {
+    if (scene.visual === "pip") {
+      drawPip(g, u, scene.start + t * scene.seconds, beat, scene);
+    } else if (scene.values) {
       const values = scene.values;
       const span = u * 0.52,
         step = span / values.length;
@@ -89,8 +92,8 @@ export async function painter(canvas, w, h, scene, brand, image) {
       const k = Math.max(pw / photo.width, ph / photo.height) * (1 + 0.09 * t);
       g.drawImage(
         photo,
-        (-photo.width * k) / 2,
-        (-photo.height * k) / 2,
+        -pw / 2 - (photo.width * k - pw) * (scene.focus?.[0] ?? 0.5),
+        -ph / 2 - (photo.height * k - ph) * (scene.focus?.[1] ?? 0.5),
         photo.width * k,
         photo.height * k,
       );

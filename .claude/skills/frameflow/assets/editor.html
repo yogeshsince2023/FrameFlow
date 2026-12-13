@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>FrameFlow · Cut room</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #101219;
+      color: #f7f4ed;
+      font: 15px/1.5 system-ui;
+    }
+    header,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 18px 4%;
+      border-bottom: 1px solid #30333a;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -1px;
+      margin-right: auto;
+    }
+    b {
+      color: #acf0c6;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 4vw;
+      padding: 3vw 4%;
+    }
+    video {
+      width: 100%;
+      max-height: 59vh;
+      background: #060709;
+      border-radius: 10px;
+    }
+    section:first-child {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+    small,
+    label,
+    p {
+      color: #b3bbc6;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      background: #252933;
+      color: inherit;
+      border: 1px solid #3b424a;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus {
+      border-color: #acf0c6;
+    }
+    button.primary {
+      background: #acf0c6;
+      color: #12221e;
+      font-weight: 650;
+    }
+    article {
+      padding: 15px;
+      border: 1px solid #333944;
+      border-radius: 12px;
+      margin: 0 0 12px;
+    }
+    article.active {
+      border-color: #acf0c6;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      resize: vertical;
+      margin: 12px 0;
+    }
+    input {
+      width: 85px;
+    }
+    nav {
+      margin: 16px 0;
+    }
+    h2 {
+      font-size: 17px;
+    }
+    small {
+      margin-right: auto;
+    }
+    #status {
+      color: #acf0c6;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: block;
+      }
+      section:first-child {
+        position: static;
+      }
+    }
+  </style>
+  <header>
+    <strong><b>◩</b> FrameFlow &nbsp; / &nbsp; Cut room</strong
+    ><select id="ratio" aria-label="Aspect ratio"></select
+    ><button id="undo">Undo</button
+    ><button id="save" class="primary">Save project</button>
+  </header>
+  <main>
+    <section>
+      <video controls src="preview/final.mp4" id="player"></video>
+      <nav id="timeline"></nav>
+      <p id="status" role="status"></p>
+      <p>
+        Playback shows the last review. Save as project.json in this project and
+        ask FrameFlow to render your edits. Keep assets beside the project.
+      </p>
+      <h2>Review notes</h2>
+      <p id="notes"></p>
+    </section>
+    <section id="list"></section>
+  </main>
+  <script>
+    const payload = __FRAMEFLOW_DATA__;
+    let project = payload.project;
+    const by = (id) => document.getElementById(id),
+      historyList = [];
+    const remember = () => historyList.push(JSON.stringify(project));
+    function dirty() {
+      by("status").textContent =
+        "Unsaved changes · Render again to update playback";
+    }
+    function add(parent, tag, text, props = {}) {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      Object.assign(el, props);
+      parent.append(el);
+      return el;
+    }
+    for (const r of ["16:9", "9:16", "1:1", "4:5"])
+      add(by("ratio"), "option", r);
+    by("ratio").onchange = (e) => {
+      remember();
+      project.ratio = e.target.value;
+      dirty();
+    };
+    by("notes").textContent =
+      payload.notes
+        .map((r) => r.id + " — " + r.issues.join(", "))
+        .join(" · ") ||
+      "No automatic flags. Check the story, timing and readability.";
+    by("undo").onclick = () => {
+      if (historyList.length) {
+        project = JSON.parse(historyList.pop());
+        paint();
+        dirty();
+      }
+    };
+    by("save").onclick = async () => {
+      const blob = new Blob([JSON.stringify(project, null, 2)], {
+        type: "application/json",
+      });
+      if (window.showSaveFilePicker) {
+        try {
+          const f = await showSaveFilePicker({ suggestedName: "project.json" });
+          const w = await f.createWritable();
+          await w.write(blob);
+          await w.close();
+          by("status").textContent = "Saved. Render to refresh the preview.";
+          return;
+        } catch (e) {
+          if (e.name === "AbortError") return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "project.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    function paint() {
+      by("list").replaceChildren();
+      by("timeline").replaceChildren();
+      by("ratio").value = project.ratio;
+      project.scenes.forEach((s, i) => {
+        const card = add(by("list"), "article", ""),
+          bar = add(card, "div", "", { className: "row" });
+        const seek = () => {
+          by("player").currentTime = payload.starts[s.id] || 0;
+          document
+            .querySelectorAll("article")
+            .forEach((x) => x.classList.toggle("active", x === card));
+        };
+        add(by("timeline"), "button", String(i + 1), {
+          onclick: () => {
+            seek();
+            card.scrollIntoView({ block: "nearest" });
+          },
+        });
+        add(bar, "button", "▶ " + s.id, { onclick: seek });
+        add(bar, "small", s.locked ? "Locked" : "");
+        for (const d of [-1, 1])
+          add(bar, "button", d < 0 ? "↑" : "↓", {
+            disabled: !!project.voice || !project.scenes[i + d],
+            onclick: () => {
+              remember();
+              project.scenes.splice(i, 1);
+              project.scenes.splice(i + d, 0, s);
+              paint();
+              dirty();
+            },
+          });
+        const input = add(card, "textarea", "", {
+          value: s.text,
+          disabled: !!s.locked,
+          onchange: () => {
+            remember();
+            s.text = input.value;
+            delete s.alternatives;
+            dirty();
+          },
+        });
+        const row = add(card, "div", "", { className: "row" });
+        add(row, "label", "Seconds");
+        const sec = add(row, "input", "", {
+          type: "number",
+          min: 0.5,
+          max: 120,
+          step: 0.1,
+          value: s.seconds,
+          disabled: !!project.voice || !!s.locked,
+          onchange: () => {
+            if (!sec.checkValidity() || !sec.value) {
+              sec.value = s.seconds;
+              return;
+            }
+            remember();
+            s.seconds = +sec.value;
+            dirty();
+          },
+        });
+        if (!s.clip && !s.values && !s.image) {
+          const menu = add(row, "select", "", {
+            disabled: !!s.locked,
+            onchange: () => {
+              remember();
+              s.visual = menu.value;
+              dirty();
+            },
+          });
+          for (const v of ["orbit", "wave", "stack", "pip"])
+            add(menu, "option", v, { selected: v === (s.visual || "orbit") });
+        }
+        const theme = add(row, "select", "", {
+          disabled: !!s.locked,
+          onchange: () => {
+            remember();
+            s.style = theme.value;
+            dirty();
+          },
+        });
+        for (const v of payload.styles)
+          add(theme, "option", v, {
+            selected: v === (s.style || project.style || "tech"),
+          });
+      });
+    }
+    paint();
+  </script>
+</html>
