@@ -60,6 +60,64 @@ try {
   spec.scenes[1].id = "opening";
   save();
   assert.throws(() => ff("render", "first cut"), /Invalid scene/);
+  ff("template", "test-pip", "pip");
+  const pip = path.join(tmp, "test-pip");
+  const pp = JSON.parse(fs.readFileSync(path.join(pip, "project.json")));
+  pp.scenes = pp.scenes.slice(0, 2);
+  pp.scenes[0].colors = ["#111111", "#151515", "#181818"];
+  pp.scenes[1].locked = true;
+  pp.scenes[1].text = "</script><script>fail()";
+  const put = (file, data) => fs.writeFileSync(file, JSON.stringify(data));
+  put(path.join(pip, "project.json"), pp);
+  ff("edit", pip);
+  const review = JSON.parse(
+    fs.readFileSync(path.join(pip, "review/report.json")),
+  );
+  assert.equal(review.selectedPass, 2);
+  assert.ok(review.passes[1].penalty < review.passes[0].penalty);
+  assert.ok(
+    !fs
+      .readFileSync(path.join(pip, "editor.html"), "utf8")
+      .includes("</script><script>fail()"),
+  );
+  const fixed = JSON.parse(fs.readFileSync(path.join(pip, "project.json")));
+  assert.equal(fixed.scenes[0].text, pp.scenes[0].alternatives[0]);
+  assert.deepEqual(fixed.scenes[1], pp.scenes[1]);
+  ff("brand", pip, "studio");
+  const assets = path.join(pip, "assets");
+  fs.mkdirSync(assets);
+  fs.copyFileSync(
+    path.join(out, "thumbnail.jpg"),
+    path.join(assets, "sky.jpg"),
+  );
+  put(path.join(assets, "assets-manifest.json"), [
+    { file: "sky.jpg", tags: ["stars"], license: "owned" },
+  ]);
+  put(path.join(pip, "project.json"), {
+    brandId: "studio",
+    scenes: [{ id: "shot", broll: "stars", seconds: 1, text: "Stars" }],
+  });
+  ff("review", pip);
+  const result = JSON.parse(fs.readFileSync(path.join(pip, "project.json")));
+  assert.equal(result.brand, pp.brand);
+  assert.equal(path.basename(result.scenes[0].image), "sky.jpg");
+  ff("import", "shared", path.join(pip, "project.json"));
+  ff("template", "copied", "shared");
+  assert.ok(
+    !JSON.parse(fs.readFileSync(path.join(tmp, "copied/project.json")))
+      .scenes[0].image,
+  );
+  put(path.join(tmp, "words.json"), {
+    segments: [
+      { start: 0, end: 1, text: "First" },
+      { start: 1, end: 2, text: "Second" },
+    ],
+  });
+  ff("transcript", "excerpt", path.join(out, "final.mp4"), "words.json");
+  ff("shorts", "excerpt", "2", "1");
+  const cuts = path.join(tmp, "excerpt/shorts");
+  const cut = path.join(cuts, fs.readdirSync(cuts)[0], "cut-1");
+  assert.match(ff("check", cut), /1080 1920/);
   console.log("Smoke tests passed");
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
