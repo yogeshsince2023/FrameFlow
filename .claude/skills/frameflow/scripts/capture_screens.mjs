@@ -33,7 +33,7 @@ const slug = (s) => (s || 'home').toLowerCase().replace(/^https?:\/\/[^/]+/, '')
 
 // find puppeteer-core (installed with HyperFrames) and a Chrome
 function findPuppeteer() {
-  let cur = process.cwd();
+  let cur = process.env.PV_ROOT || process.cwd();
   for (let i = 0; i < 8; i++) {
     const p = path.join(cur, 'tools', 'hyperframes', 'node_modules', 'puppeteer-core');
     if (fs.existsSync(p)) return createRequire(p + path.sep)(p);
@@ -117,6 +117,19 @@ if (stepsFile) {
   for (const p of pages) {
     await page.goto(abs(p), { waitUntil: 'domcontentloaded' }); await settle();
     const name = slug(p);
+    if (has('--brand')) {
+      const brand = await page.evaluate(() => {
+        const style = selector => getComputedStyle(document.querySelector(selector) || document.body);
+        const body = style('body'), button = style('main button, header button, [role=button], button');
+        const logo = document.querySelector('header img, img[alt*=logo i]');
+        return {
+          title: document.title, font: body.fontFamily, heading: style('h1').fontFamily,
+          colors: [body.backgroundColor, body.color, button.backgroundColor],
+          logo: logo?.currentSrc?.split(/[?#]/)[0]?.slice(0,512)
+        };
+      });
+      fs.writeFileSync(path.join(out, name+'-brand.json'), JSON.stringify(brand,null,2));
+    }
     await shot(name, { fullPage: has('--full') });
     for (const [i, sel] of (flag('--shots', '') ? flag('--shots').split(',') : []).entries()) {
       const el = await page.$(sel); if (el) { await el.screenshot({ path: path.join(out, `${name}-el${i + 1}.png`) }); console.log('shot', `${name}-el${i + 1}.png`, sel); }

@@ -21,7 +21,7 @@ const flag = (n, d) => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] 
 const root = path.resolve(dir);
 // --ratio takes platform names (reels, youtube, instagram-feed ...), ratios (16:9, 4x5, 21:9) or exact pixels (1080x1350), comma separated
 const PRESETS = JSON.parse(fs.readFileSync(path.join(skill, 'assets/presets.json'), 'utf8'));
-if (rest.includes('--list')) { for (const [k, v] of Object.entries(PRESETS)) if (!k.startsWith('_')) console.log(`${k.padEnd(18)} ${v.ratio.padEnd(5)} ${v.label}`); process.exit(0); }
+if (dir === '--list' || rest.includes('--list')) { for (const [k, v] of Object.entries(PRESETS)) if (!k.startsWith('_')) console.log(`${k.padEnd(18)} ${v.ratio.padEnd(5)} ${v.label}`); process.exit(0); }
 const even = (n) => Math.round(n / 2) * 2;
 function resolveRatio(spec) {
   spec = spec.trim().toLowerCase();

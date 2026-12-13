@@ -7,7 +7,7 @@ When any setup step, tool invocation, check, or render fails, **diagnose and rep
 Run the self-healing doctor first whenever any tool (`ffmpeg`, `ffprobe`, `hyperframes`, `whisper`, `edge-tts`, `yt-dlp`, `yt-dlp.conf`) is missing or misconfigured:
 
 ```powershell
-node .claude/skills/frameflow/scripts/preflight.mjs --fix
+FF pro preflight.mjs --fix
 ```
 
 What `--fix` repairs automatically:

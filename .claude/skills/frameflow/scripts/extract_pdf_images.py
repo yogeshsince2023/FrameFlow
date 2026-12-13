@@ -2,11 +2,15 @@
 # Pull the screenshots out of a product PDF: python extract_pdf_images.py <pdf> <outdir> [--min 300]
 # Needs pypdf + pillow (uv pip install --python tools/venv/Scripts/python.exe pypdf pillow).
 # Output names: pNN_III.jpg (page, image index). Look at a contact sheet, pick the UI shots, copy them to build/assets.
-import sys, os, io
+import argparse, os, io
 from pypdf import PdfReader
 from PIL import Image
-pdf, out = sys.argv[1], sys.argv[2]
-mn = int(sys.argv[sys.argv.index('--min') + 1]) if '--min' in sys.argv else 300
+parser = argparse.ArgumentParser(description="Extract screenshots from a PDF")
+parser.add_argument("pdf")
+parser.add_argument("out")
+parser.add_argument("--min", type=int, default=300)
+args = parser.parse_args()
+pdf, out, mn = args.pdf, args.out, args.min
 os.makedirs(out, exist_ok=True)
 n = 0
 for pi, page in enumerate(PdfReader(pdf).pages, 1):

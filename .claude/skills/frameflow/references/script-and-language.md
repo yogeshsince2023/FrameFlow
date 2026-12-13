@@ -38,8 +38,9 @@ Never: "Hi, today I will show you", a logo animation, a long greeting, an unveri
 
 ## Polish pass (always, even when the user brings a finished script)
 
-The user's script is a source. Before storyboarding, rewrite it with the strongest model available:
-- If the Agent tool exists, spawn one agent with `model: "opus"` (Opus 5.5) and give it: the user's script, `brand/facts.md`, the goal, platform, language, length budget and the rules in this file. Ask for 3 hook options and the polished script with a fact tag per line. Do the polish yourself only when no agent can be spawned, and say so.
+Save the original verbatim in original.txt before writing anything. Always produce an edited draft in script.md in the current assistant. Preserve names, numbers, qualifiers, quotes, the author's tone and locked lines. If the whole script is locked, rewrite only the shot directions and pacing. Never put paraphrases in a speaker's mouth as direct quotes.
+- Identify the viewer, one takeaway and the evidence for each factual line. Fiction and personal greetings can use an imaginative premise.
+- Draft three distinct openings, test each against the next shot, then choose one. Read for breath, cut filler and make the ending pay off the opening. Give a short edit summary and flag unsupported claims. Align the final scene captions and TTS with the approved draft.
 - **Hook = a real-world or odd moment, not a slogan.** Good: a scene viewers know ("you scanned a QR at the chai stall and your money vanished"), a surprising true detail, a small funny exaggeration of a real pain, a question whose answer is the video. Pick the hook that a stranger would not scroll past in 2 seconds, and show it on screen in the first 1.5 s.
 - **Funny and strange is allowed, false is not.** Humour comes from the situation, never from an invented number, customer, quote, or a claim the facts do not back. Every real-world reference must be something you can name a source for or that is plainly everyday life. No jokes at a person's, religion's or community's expense.
 - **Retention:** a small question or promise every 10 to 15 s ("par asli kahani aage hai"), one surprise or payoff in the middle, the answer to the hook near the end. Cut any line with nothing to show.

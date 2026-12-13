@@ -1,0 +1,17 @@
+{
+  "brand": "FrameFlow",
+  "style": "tech",
+  "share": "From a rough script to an editable film. Made with FrameFlow.",
+  "scenes": [
+    {"id":"idea","seconds":3,"text":"What if the first draft is messy?","visual":"stack"},
+    {"id":"hook","seconds":3,"text":"Find the line worth hearing.","style":"bold","visual":"wave"},
+    {"id":"cut","seconds":3,"text":"Put it first.","style":"minimal"},
+    {"id":"proof","seconds":3,"text":"Show the evidence.","values":[4,9,7,14,18],"label":"Sample data · weekly orders","style":"documentary"},
+    {"id":"voice","seconds":3,"text":"Let the words breathe.","visual":"wave","style":"luxury"},
+    {"id":"review","seconds":3,"text":"Watch a preview.","style":"playful"},
+    {"id":"revision","seconds":3,"text":"Rewrite just scene two.","visual":"stack","style":"editorial"},
+    {"id":"sound","seconds":3,"text":"Keep the beat.","visual":"wave","style":"glass"},
+    {"id":"export","seconds":3,"text":"Export the film.","visual":"stack","style":"minimal"},
+    {"id":"cta","seconds":3,"text":"Bring your first draft."}
+  ]
+}

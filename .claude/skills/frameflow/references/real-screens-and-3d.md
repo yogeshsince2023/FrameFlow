@@ -34,7 +34,7 @@ node scripts/blender.mjs render --mode logo   --image build/assets/logo.png --ac
 
 Output per run: transparent PNG frames, `layer.webm` (VP9 + alpha) and `layer.mp4`. Put the webm in the HyperFrames scene as `<video muted playsinline data-start data-duration data-track-index>` above the background and under the headline. Always preview first (`--preview`), look at a frame, then render full quality. Render at most one Blender job at a time; Eevee on a laptop GPU takes seconds to a minute per clip.
 
-Other routes the user may prefer: the **Blender MCP** add-on (community project `blender-mcp`): the user starts its server inside Blender and connects it to Claude; Claude then builds the scene live. Only suggest it, never install add-ons or run downloaded code for the user without asking. Their own `.blend` file works too: `blender -b file.blend -P scene.py`.
+Other routes the user may prefer: the **Blender MCP** add-on (community project `blender-mcp`): the user starts its server inside Blender and connects it to their assistant. The assistant then builds the scene live. Only suggest it, never install add-ons or run downloaded code for the user without asking. Their own `.blend` file works too: `blender -b file.blend -P scene.py`.
 
 **Honest status:** `scene3d.py` was written for Blender 4.x and syntax-checked, but it has not been run on a machine with Blender. The first run on a new machine may need small fixes; say so and show the preview frame before using it.
 
