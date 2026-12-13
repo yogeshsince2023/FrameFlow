@@ -1,0 +1,10 @@
+{
+  "brand": "FrameFlow",
+  "ratio": "16:9",
+  "style": "tech",
+  "scenes": [
+    {"id":"opening","seconds":2.5,"text":"Start with a rough idea."},
+    {"id":"edit","seconds":2.5,"text":"Change a single scene.","style":"minimal"},
+    {"id":"finish","seconds":2.5,"text":"Keep the rest.","style":"bold"}
+  ]
+}

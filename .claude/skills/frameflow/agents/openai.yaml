@@ -1,0 +1,4 @@
+interface:
+  display_name: "FrameFlow"
+  short_description: "Write, preview and render videos from a brief or script"
+  default_prompt: "Use $frameflow to turn my brief into a short video."
