@@ -1,5 +1,7 @@
 # FrameFlow Max
 
+https://github.com/user-attachments/assets/adab2728-8e53-41e9-80ca-0a094ea408a8
+
 Turn a rough script, website, recording or idea into an editable MP4 with your AI coding assistant.
 
 ## Install
