@@ -68,10 +68,10 @@ async function main() {
         console.warn("uv unavailable, trying system Python:", e.message);
       }
     }
-    if (!/^[a-z_]+\.mjs$/.test(tool))
+    if (tool !== "extract_pdf_images.py" && !/^[a-z_]+\.mjs$/.test(tool))
       throw Error("Expected a bundled script name");
     return run(
-      process.execPath,
+      tool.endsWith(".py") ? "python" : process.execPath,
       [
         path.join(import.meta.dirname, tool),
         ...(process.argv[3] ? args : ["--fix"]),

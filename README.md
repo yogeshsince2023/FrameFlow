@@ -22,10 +22,10 @@ $skill-installer install frameflow from repo yogeshsince2023/FrameFlow with --re
 
 ### Claude Code, Cursor, Antigravity, Codex and VS Code with GitHub Copilot
 
-For a checkout of this branch use the Skills CLI from the project where you want the skill. Replace PATH_TO_CHECKOUT with the local repository path. Choose your agents in the installer or use the example targets below.
+Run this in your project with Node and npm available. It installs the skill for the listed agents. You can remove targets you do not use. Add `-g` for a user-wide installation.
 
 ```sh
-npx skills add PATH_TO_CHECKOUT --skill frameflow -a claude-code codex antigravity cursor github-copilot
+npx skills add "https://github.com/yogeshsince2023/FrameFlow.git#codex/frameflow-portable" --skill frameflow -a claude-code codex antigravity cursor github-copilot --copy
 ```
 
 Once merged into the default branch, use `npx skills add yogeshsince2023/FrameFlow --skill frameflow`. Without the Skills CLI, the assistant can copy the skill folder directly to its supported skill location. For tools without skill discovery, point the agent at SKILL.md. Reload skills or start a fresh conversation if needed. Chat-only clients cannot render local files.
